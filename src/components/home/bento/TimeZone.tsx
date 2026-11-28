@@ -11,7 +11,7 @@ const LOCATIONS = [
     name: "UK",
     label: "United Kingdom",
     flag: "🇬🇧",
-    image: "/Images/Continents/uk.png",
+    image: "/Images/Continents/uk.webp",
     description: "Available for GMT time zone sync.",
   },
   {
@@ -19,7 +19,7 @@ const LOCATIONS = [
     name: "India",
     label: "India",
     flag: "🇮🇳",
-    image: "/Images/Continents/india.png",
+    image: "/Images/Continents/india.webp",
     description: "Flexible with IST working hours.",
   },
   {
@@ -27,7 +27,7 @@ const LOCATIONS = [
     name: "USA",
     label: "United States",
     flag: "🇺🇸",
-    image: "/Images/Continents/usa.png",
+    image: "/Images/Continents/usa.webp",
     description: "Open to EST/PST overlapping.",
   },
 ];

@@ -88,6 +88,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        {/* Flag weak machines before first paint so heavy effects never start. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var n=navigator;if((n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4)document.documentElement.classList.add('lite')})()",
+          }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${playfair.variable} ${instrumentSerif.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${monoton.variable} ${orbitron.variable} ${doto.variable} ${caveat.variable} antialiased bg-background text-foreground selection:bg-white/20 selection:text-white transition-colors duration-300`}
       >

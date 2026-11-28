@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -13,7 +13,7 @@ import {
 } from "framer-motion";
 import Image from "next/image";
 import { ArrowUpRight, Github, Globe } from "lucide-react";
-import { CountUp } from "@/components/shared/Motion";
+import { CountUp, useOffscreenPause } from "@/components/shared/Motion";
 
 // --- Types ---
 interface Metric {
@@ -151,11 +151,10 @@ const SparkleIcon = ({ className }: { className?: string }) => (
 
 // --- Project copy: title, metrics, features, stack and links ---
 const rise = {
-  hidden: { opacity: 0, y: 18, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 18 },
   show: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
     transition: { duration: 0.6, ease },
   },
 };
@@ -185,7 +184,6 @@ const ProjectDetails = ({ project }: { project: Project }) => (
     exit={{
       opacity: 0,
       y: -24,
-      filter: "blur(8px)",
       transition: { duration: 0.25 },
     }}
     variants={group(0.09)}
@@ -361,48 +359,43 @@ const ProjectVisual = ({
   index: number;
   setActiveProject: (id: string) => void;
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useOffscreenPause<HTMLDivElement>();
   const isInView = useInView(ref, { margin: "-50% 0px -50% 0px" });
-  const [currentImage, setCurrentImage] = useState(0);
 
   useEffect(() => {
     if (isInView) setActiveProject(project.id);
   }, [isInView, project.id, setActiveProject]);
 
-  // Slideshow for multi-screen projects
-  useEffect(() => {
-    if (project.images.length <= 1) return;
-    const interval = setInterval(
-      () => setCurrentImage((prev) => (prev + 1) % project.images.length),
-      3000,
-    );
-    return () => clearInterval(interval);
-  }, [project.images]);
-
-  // Scroll: the frame swells into focus, the big index number drifts
+  // Scroll: the card swings through 3D space — tipped back as it arrives,
+  // flat when centred, tipped forward as it leaves.
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.88, 1, 0.88]);
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.86, 1, 0.86]);
   const opacity = useTransform(
     scrollYProgress,
     [0, 0.3, 0.7, 1],
     [0.3, 1, 1, 0.3],
   );
+  const scrollTilt = useTransform(scrollYProgress, [0, 0.5, 1], [22, 0, -22]);
   const numberY = useTransform(scrollYProgress, [0, 1], [80, -80]);
 
-  // Cursor: 3D tilt + glare
+  // Cursor: tilt + glare, added on top of the scroll tilt
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const spring = { stiffness: 200, damping: 20 };
-  const rotateX = useSpring(useTransform(py, [0, 1], [7, -7]), spring);
-  const rotateY = useSpring(useTransform(px, [0, 1], [-7, 7]), spring);
+  const cursorTilt = useSpring(useTransform(py, [0, 1], [8, -8]), spring);
+  const rotateX = useTransform(
+    [scrollTilt, cursorTilt],
+    ([a, b]: number[]) => a + b,
+  );
+  const rotateY = useSpring(useTransform(px, [0, 1], [-10, 10]), spring);
   const glareX = useTransform(px, (v) => v * 100);
   const glareY = useTransform(py, (v) => v * 100);
   const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.14), transparent 55%)`;
 
-  const onMove = (e: MouseEvent<HTMLAnchorElement>) => {
+  const onMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     px.set((e.clientX - rect.left) / rect.width);
     py.set((e.clientY - rect.top) / rect.height);
@@ -411,6 +404,8 @@ const ProjectVisual = ({
     px.set(0.5);
     py.set(0.5);
   };
+
+  const metric = project.metrics?.[0];
 
   return (
     <div
@@ -427,56 +422,43 @@ const ProjectVisual = ({
         {pad(index + 1)}
       </motion.span>
 
-      <motion.div style={{ scale, opacity }} className="w-full max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, y: 80, rotateX: 18 }}
-          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 1.1, ease }}
-          style={{ perspective: 1200, transformPerspective: 1200 }}
+      <motion.div
+        style={{ scale, opacity }}
+        className="w-full max-w-3xl [perspective:1400px]"
+      >
+        <div
+          className="float-y [transform-style:preserve-3d]"
+          style={{ ["--float-duration" as string]: `${6 + index}s` }}
         >
+          {/* Everything inside shares one 3D space, so layers at different
+              depths shift against each other as the card tilts. */}
           <motion.div
-            animate={{ y: [0, -12, 0] }}
-            transition={{
-              duration: 6 + index,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            style={{ perspective: 1200 }}
+            onMouseMove={onMove}
+            onMouseLeave={onLeave}
+            style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+            className="group relative aspect-[4/3.2] will-change-transform"
           >
-            <motion.a
+            {/* Depth 0: the cover */}
+            <a
               href={project.live ?? project.github}
               target="_blank"
               rel="noreferrer"
               aria-label={`Open ${project.title}`}
-              onMouseMove={onMove}
-              onMouseLeave={onLeave}
               style={{
-                rotateX,
-                rotateY,
-                transformStyle: "preserve-3d",
                 boxShadow: `0 40px 120px -40px ${project.glow.replace("0.35", "0.6")}`,
               }}
-              className="group relative block aspect-[4/3.2] overflow-hidden rounded-[2rem] bg-white/10 p-[1.5px]"
+              className="absolute inset-0 block overflow-hidden rounded-[2rem] bg-white/10 p-[1.5px]"
             >
-              {/* Colour wash + glow */}
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-15 transition-opacity duration-500 group-hover:opacity-30`}
               />
-              {/* Light orbiting the bezel */}
-              <motion.div
+              {/* Light orbiting the border */}
+              <div
                 aria-hidden
-                animate={{ rotate: 360 }}
-                transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
-                className="absolute -inset-1/2"
+                className="orbit absolute -inset-1/2"
                 style={{
                   background: `conic-gradient(from 0deg, transparent 0deg 285deg, ${project.glow.replace("0.35", "0.95")} 335deg, transparent 360deg)`,
                 }}
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{ boxShadow: `inset 0 0 80px ${project.glow}` }}
               />
 
               <div className="relative h-full w-full overflow-hidden rounded-[calc(2rem-1.5px)] bg-black">
@@ -487,18 +469,13 @@ const ProjectVisual = ({
                   transition={{ duration: 1.6, ease }}
                   className="absolute inset-0"
                 >
-                  {project.images.map((img, i) => (
-                    <Image
-                      key={img}
-                      src={img}
-                      alt={`${project.title} — screen ${i + 1}`}
-                      fill
-                      sizes="(min-width: 1024px) 45vw, 95vw"
-                      className={`object-cover transition-all duration-1000 ease-out group-hover:scale-105 ${
-                        i === currentImage ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                  ))}
+                  <Image
+                    src={project.images[0]}
+                    alt={`${project.title} preview`}
+                    fill
+                    sizes="(min-width: 1024px) 45vw, 95vw"
+                    className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105"
+                  />
                 </motion.div>
 
                 {/* Cursor glare */}
@@ -507,31 +484,50 @@ const ProjectVisual = ({
                   style={{ background: glare }}
                   className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 />
-
-                {/* Open hint */}
-                <div className="absolute right-4 top-4 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  <ArrowUpRight size={20} />
-                </div>
-
-                {/* Slideshow pips */}
-                {project.images.length > 1 && (
-                  <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
-                    {project.images.map((img, i) => (
-                      <span
-                        key={img}
-                        className={`h-1 rounded-full transition-all duration-500 ${
-                          i === currentImage
-                            ? "w-6 bg-white"
-                            : "w-1.5 bg-white/40"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                )}
               </div>
-            </motion.a>
+            </a>
+
+            {/* Depth 1: stack chip floating above the top-left corner */}
+            <div
+              aria-hidden
+              style={{ transform: "translateZ(60px)" }}
+              className="pointer-events-none absolute -left-4 top-8 hidden items-center gap-2 rounded-full border border-white/15 bg-[#0d0d10] px-4 py-2 text-sm font-medium text-white/80 shadow-2xl sm:flex"
+            >
+              <span
+                className={`h-2 w-2 rounded-full bg-gradient-to-r ${project.color}`}
+              />
+              {project.techStack.slice(0, 2).join(" · ")}
+            </div>
+
+            {/* Depth 2: headline metric floating above the bottom-right corner */}
+            {metric && (
+              <div
+                aria-hidden
+                style={{ transform: "translateZ(100px)" }}
+                className="pointer-events-none absolute -right-5 bottom-10 hidden rounded-2xl border border-white/15 bg-[#0d0d10] px-5 py-3 shadow-2xl sm:block"
+              >
+                <div
+                  className={`bg-gradient-to-r ${project.color} bg-clip-text font-serif text-3xl text-transparent`}
+                >
+                  {metric.value.toLocaleString("en-US")}
+                  {metric.suffix}
+                </div>
+                <div className="text-[11px] font-bold uppercase tracking-widest text-white/50">
+                  {metric.label}
+                </div>
+              </div>
+            )}
+
+            {/* Depth 3: open hint */}
+            <div
+              aria-hidden
+              style={{ transform: "translateZ(80px)" }}
+              className="pointer-events-none absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            >
+              <ArrowUpRight size={20} />
+            </div>
           </motion.div>
-        </motion.div>
+        </div>
       </motion.div>
     </div>
   );
@@ -558,7 +554,7 @@ export default function CuratedWork() {
           <div className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center opacity-40">
             <div className="relative h-40 w-full max-w-4xl md:h-64">
               <Image
-                src="/Images/project_text_bg.png"
+                src="/Images/project_text_bg.webp"
                 alt=""
                 fill
                 sizes="(min-width: 896px) 896px, 100vw"
@@ -615,8 +611,10 @@ export default function CuratedWork() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 1.2 }}
                 transition={{ duration: 1 }}
-                className="pointer-events-none absolute right-[-10%] top-1/4 h-[480px] w-[480px] rounded-full blur-[120px]"
-                style={{ background: activeProject.glow }}
+                className="pointer-events-none absolute right-[-20%] top-[10%] h-[720px] w-[720px]"
+                style={{
+                  background: `radial-gradient(closest-side, ${activeProject.glow}, transparent)`,
+                }}
               />
             </AnimatePresence>
             <div className="relative w-full max-w-xl pl-12 pt-16">

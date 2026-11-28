@@ -2,22 +2,23 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Github, Linkedin, Twitter } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 
 const images = [
   {
-    src: "/Images/Me1.png",
+    src: "/Images/Me1.webp",
     caption: "I Code",
     color: "from-blue-500 to-cyan-500",
   },
   {
-    src: "/Images/travel.png", // Assuming this is for Travel
+    src: "/Images/travel.webp", // Assuming this is for Travel
     caption: "I Travel",
     color: "from-emerald-500 to-green-500",
   },
   {
-    src: "/Images/gym.jpg", // Placeholder for Lift/Other
+    src: "/Images/gym.webp", // Placeholder for Lift/Other
     caption: "I Lift",
     color: "from-orange-500 to-red-500",
   },
@@ -41,30 +42,24 @@ export default function AboutMe() {
     return "left";
   };
 
+  // Cards sit on a 3D arc: side cards swing back and turn towards the centre.
   const variants = {
-    center: {
-      x: "0%",
-      scale: 1,
-      zIndex: 20,
-      opacity: 1,
-      rotate: 0,
-      filter: "blur(0px)",
-    },
+    center: { x: "0%", z: 0, rotateY: 0, scale: 1, zIndex: 20, opacity: 1 },
     left: {
-      x: "-60%",
-      scale: 0.8,
+      x: "-62%",
+      z: -220,
+      rotateY: 42,
+      scale: 0.86,
       zIndex: 10,
-      opacity: 0.6,
-      rotate: -10,
-      filter: "blur(2px)",
+      opacity: 0.55,
     },
     right: {
-      x: "60%",
-      scale: 0.8,
+      x: "62%",
+      z: -220,
+      rotateY: -42,
+      scale: 0.86,
       zIndex: 10,
-      opacity: 0.6,
-      rotate: 10,
-      filter: "blur(2px)",
+      opacity: 0.55,
     },
   };
 
@@ -94,8 +89,8 @@ export default function AboutMe() {
               I'm Aadarsh Reddy Depa, a proactive full-stack developer
               passionate about creating dynamic web experiences. From frontend
               to backend, I thrive on solving complex problems with clean,
-              efficient code. My expertise spans Python, C#, Django, FastAPI, React and
-              PostgreSQL, and I'm always eager to learn more.
+              efficient code. My expertise spans Python, C#, Django, FastAPI,
+              React and PostgreSQL, and I'm always eager to learn more.
             </p>
             <p>
               When I'm not immersed in work, I'm exploring new ideas and staying
@@ -133,7 +128,7 @@ export default function AboutMe() {
         </motion.div>
 
         {/* Right Column: Image Slider */}
-        <div className="relative h-[600px] flex items-center justify-center -ml-20 md:ml-0">
+        <div className="relative h-[600px] flex items-center justify-center -ml-20 md:ml-0 [perspective:1400px]">
           {images.map((img, index) => {
             const position = getPosition(index);
             return (
@@ -151,10 +146,12 @@ export default function AboutMe() {
               >
                 {/* Image Container */}
                 <div className="relative w-full h-full rounded-3xl overflow-hidden shadow-2xl border border-white/10">
-                  <img
+                  <Image
                     src={img.src}
                     alt={img.caption}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(min-width: 768px) 350px, 280px"
+                    className="object-cover"
                   />
                 </div>
 

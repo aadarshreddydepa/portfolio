@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useRef } from "react";
 import {
@@ -187,14 +187,19 @@ const experiences: Experience[] = [
 const ease = [0.16, 1, 0.3, 1] as const;
 
 function ExperienceCard({ exp }: { exp: Experience }) {
+  // The card tips up out of the page as it scrolls into view.
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 100%", "start 50%"],
+  });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [24, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
+  const opacity = useTransform(scrollYProgress, [0, 0.6], [0.15, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [70, 0]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 60 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.9, ease }}
-      className="relative md:pl-20"
-    >
+    <div ref={ref} className="relative md:pl-20">
       {/* Timeline node */}
       <div className="absolute left-[19px] top-10 hidden -translate-x-1/2 md:block">
         <span
@@ -209,174 +214,190 @@ function ExperienceCard({ exp }: { exp: Experience }) {
         </span>
       </div>
 
-      <SpotlightCard glow={exp.glow}>
-        {/* Ambient colour wash */}
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute -right-32 -top-32 h-80 w-80 rounded-full bg-gradient-to-br ${exp.gradient} opacity-[0.12] blur-3xl`}
-        />
+      <motion.div
+        style={{
+          rotateX,
+          scale,
+          opacity,
+          y,
+          transformPerspective: 1400,
+          transformOrigin: "50% 0%",
+        }}
+        className="will-change-transform"
+      >
+        <SpotlightCard glow={exp.glow}>
+          {/* Ambient colour wash */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-48 -top-48 h-[30rem] w-[30rem]"
+            style={{
+              background: `radial-gradient(closest-side, ${exp.glow.replace("0.55", "0.16")}, transparent)`,
+            }}
+          />
 
-        <div className="relative p-6 sm:p-10">
-          {/* Header */}
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-            <div className="flex items-center gap-5">
-              <motion.div
-                whileHover={{ rotate: -6, scale: 1.06 }}
-                transition={{ type: "spring", stiffness: 300, damping: 15 }}
-                className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5"
-              >
-                {exp.logo ? (
-                  <Image
-                    src={exp.logo}
-                    alt={`${exp.company} logo`}
-                    fill
-                    sizes="64px"
-                    className="object-contain p-2"
-                  />
-                ) : (
-                  <span
-                    className={`bg-gradient-to-br ${exp.gradient} bg-clip-text font-serif text-3xl font-bold text-transparent`}
-                  >
-                    {exp.company[0]}
-                  </span>
-                )}
-              </motion.div>
-              <div>
-                <h3 className="font-serif text-3xl text-white sm:text-4xl">
-                  {exp.company}
-                </h3>
-                <p
-                  className={`mt-1 bg-gradient-to-r ${exp.gradient} bg-clip-text text-base font-medium text-transparent sm:text-lg`}
+          <div className="relative p-6 sm:p-10">
+            {/* Header */}
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex items-center gap-5">
+                <motion.div
+                  whileHover={{ rotate: -6, scale: 1.06 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 15 }}
+                  className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5"
                 >
-                  {exp.role}
-                  {exp.tag && (
-                    <span className="text-white/40"> · {exp.tag}</span>
+                  {exp.logo ? (
+                    <Image
+                      src={exp.logo}
+                      alt={`${exp.company} logo`}
+                      fill
+                      sizes="64px"
+                      className="object-contain p-2"
+                    />
+                  ) : (
+                    <span
+                      className={`bg-gradient-to-br ${exp.gradient} bg-clip-text font-serif text-3xl font-bold text-transparent`}
+                    >
+                      {exp.company[0]}
+                    </span>
                   )}
-                </p>
+                </motion.div>
+                <div>
+                  <h3 className="font-serif text-3xl text-white sm:text-4xl">
+                    {exp.company}
+                  </h3>
+                  <p
+                    className={`mt-1 bg-gradient-to-r ${exp.gradient} bg-clip-text text-base font-medium text-transparent sm:text-lg`}
+                  >
+                    {exp.role}
+                    {exp.tag && (
+                      <span className="text-white/40"> · {exp.tag}</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 text-sm text-white/50 sm:items-end">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white/80">
+                  {exp.current ? (
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+                    </span>
+                  ) : (
+                    <CalendarDays size={14} className="text-white/40" />
+                  )}
+                  {exp.period}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin size={14} className="text-white/40" />
+                  {exp.location}
+                </span>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 text-sm text-white/50 sm:items-end">
-              <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-white/80">
-                {exp.current ? (
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
-                  </span>
-                ) : (
-                  <CalendarDays size={14} className="text-white/40" />
-                )}
-                {exp.period}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin size={14} className="text-white/40" />
-                {exp.location}
-              </span>
-            </div>
-          </div>
+            <p className="mt-8 max-w-3xl text-[17px] font-light leading-relaxed text-white/60">
+              {exp.summary}
+            </p>
 
-          <p className="mt-8 max-w-3xl text-[17px] font-light leading-relaxed text-white/60">
-            {exp.summary}
-          </p>
-
-          {/* Impact metrics */}
-          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {exp.metrics.map((m, i) => (
-              <motion.div
-                key={m.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease }}
-                whileHover={{ y: -4 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"
-              >
-                <div
-                  className={`bg-gradient-to-r ${exp.gradient} bg-clip-text font-serif text-4xl text-transparent`}
+            {/* Impact metrics */}
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {exp.metrics.map((m, i) => (
+                <motion.div
+                  key={m.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease }}
+                  whileHover={{ y: -4 }}
+                  className="rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-4"
                 >
-                  {m.display ?? <CountUp to={m.value} suffix={m.suffix} />}
-                </div>
-                <div className="mt-1 text-xs font-bold uppercase tracking-widest text-white/40">
-                  {m.label}
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                  <div
+                    className={`bg-gradient-to-r ${exp.gradient} bg-clip-text font-serif text-4xl text-transparent`}
+                  >
+                    {m.display ?? <CountUp to={m.value} suffix={m.suffix} />}
+                  </div>
+                  <div className="mt-1 text-xs font-bold uppercase tracking-widest text-white/40">
+                    {m.label}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
 
-          {/* Contributions */}
-          <h4 className="mb-5 mt-10 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
-            Key Contributions
-          </h4>
-          <motion.ul
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
-            variants={{ show: { transition: { staggerChildren: 0.07 } } }}
-            className="grid grid-cols-1 gap-3 lg:grid-cols-2"
-          >
-            {exp.highlights.map((h, i) => (
-              <motion.li
-                key={h.title}
-                variants={{
-                  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
-                  show: {
-                    opacity: 1,
-                    y: 0,
-                    filter: "blur(0px)",
-                    transition: { duration: 0.6, ease },
-                  },
-                }}
-                className={`group/item flex gap-4 rounded-2xl border border-transparent p-4 transition-colors duration-300 hover:border-white/10 hover:bg-white/[0.03] ${
-                  i === 0 ? "lg:col-span-2" : ""
-                }`}
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition-transform duration-300 group-hover/item:-rotate-6 group-hover/item:scale-110">
-                  <h.icon size={18} className={exp.text} />
-                </div>
-                <div>
-                  <h5 className="mb-1 font-medium text-white/90">{h.title}</h5>
-                  <p className="text-[15px] leading-relaxed text-white/55">
-                    <Rich text={h.text} />
-                  </p>
-                </div>
-              </motion.li>
-            ))}
-          </motion.ul>
+            {/* Contributions */}
+            <h4 className="mb-5 mt-10 text-xs font-bold uppercase tracking-[0.2em] text-white/40">
+              Key Contributions
+            </h4>
+            <motion.ul
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, margin: "-60px" }}
+              variants={{ show: { transition: { staggerChildren: 0.07 } } }}
+              className="grid grid-cols-1 gap-3 lg:grid-cols-2"
+            >
+              {exp.highlights.map((h, i) => (
+                <motion.li
+                  key={h.title}
+                  variants={{
+                    hidden: { opacity: 0, y: 24 },
+                    show: {
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.6, ease },
+                    },
+                  }}
+                  className={`group/item flex gap-4 rounded-2xl border border-transparent p-4 transition-colors duration-300 hover:border-white/10 hover:bg-white/[0.03] ${
+                    i === 0 ? "lg:col-span-2" : ""
+                  }`}
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 transition-transform duration-300 group-hover/item:-rotate-6 group-hover/item:scale-110">
+                    <h.icon size={18} className={exp.text} />
+                  </div>
+                  <div>
+                    <h5 className="mb-1 font-medium text-white/90">
+                      {h.title}
+                    </h5>
+                    <p className="text-[15px] leading-relaxed text-white/55">
+                      <Rich text={h.text} />
+                    </p>
+                  </div>
+                </motion.li>
+              ))}
+            </motion.ul>
 
-          {/* Clients + tech */}
-          <div className="mt-8 flex flex-col gap-5 border-t border-white/10 pt-6">
-            {exp.clients && (
+            {/* Clients + tech */}
+            <div className="mt-8 flex flex-col gap-5 border-t border-white/10 pt-6">
+              {exp.clients && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-2 text-xs font-bold uppercase tracking-widest text-white/40">
+                    Shipped for
+                  </span>
+                  {exp.clients.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-sm text-emerald-200/80"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="mr-2 text-xs font-bold uppercase tracking-widest text-white/40">
-                  Shipped for
+                  Stack
                 </span>
-                {exp.clients.map((c) => (
+                {exp.tech.map((t) => (
                   <span
-                    key={c}
-                    className="rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 text-sm text-emerald-200/80"
+                    key={t}
+                    className="cursor-default rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-white/60 transition-colors hover:border-white/30 hover:text-white"
                   >
-                    {c}
+                    {t}
                   </span>
                 ))}
               </div>
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-2 text-xs font-bold uppercase tracking-widest text-white/40">
-                Stack
-              </span>
-              {exp.tech.map((t) => (
-                <span
-                  key={t}
-                  className="cursor-default rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-white/60 transition-colors hover:border-white/30 hover:text-white"
-                >
-                  {t}
-                </span>
-              ))}
             </div>
           </div>
-        </div>
-      </SpotlightCard>
-    </motion.div>
+        </SpotlightCard>
+      </motion.div>
+    </div>
   );
 }
 

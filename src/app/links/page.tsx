@@ -35,7 +35,7 @@ const ProfileCard = () => (
       <div className="w-32 h-32 rounded-full p-1 bg-gradient-to-br from-pink-500 to-purple-600">
         <div className="w-full h-full rounded-full overflow-hidden bg-black relative">
           <Image
-            src="/Images/Me1.png"
+            src="/Images/Me1.webp"
             alt="Aadarsh Reddy"
             fill
             className="object-cover"

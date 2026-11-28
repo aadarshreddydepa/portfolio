@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useOffscreenPause } from "@/components/shared/Motion";
 
 const WORDS = [
   "ACCESSIBLE",
@@ -15,8 +15,12 @@ const WORDS = [
 ];
 
 export default function ScrollingText() {
+  const ref = useOffscreenPause<HTMLDivElement>();
   return (
-    <div className="relative w-full py-32 overflow-hidden bg-black z-20">
+    <div
+      ref={ref}
+      className="relative w-full py-32 overflow-hidden bg-black z-20"
+    >
       {/* Visual Container for the bands */}
       <div className="relative w-full flex items-center justify-center">
         {/* Band 1 - Rotated Positive */}
@@ -40,44 +44,26 @@ const ScrollingContent = ({
 }) => {
   return (
     <div className="flex whitespace-nowrap overflow-hidden">
-      <motion.div
-        initial={{ x: direction === "left" ? 0 : "-50%" }}
-        animate={{ x: direction === "left" ? "-50%" : 0 }}
-        transition={{
-          duration: 30,
-          ease: "linear",
-          repeat: Infinity,
+      <div
+        className="marquee flex"
+        style={{
+          animationDirection: direction === "left" ? "normal" : "reverse",
+          ["--marquee-duration" as string]: "60s",
         }}
-        className="flex gap-8 px-4 will-change-transform transform-gpu"
       >
-        {[...WORDS, ...WORDS].map((word, i) => (
-          <div key={i} className="flex items-center gap-8">
-            <span className="text-white/90 font-caveat font-bold tracking-widest text-lg md:text-xl">
-              {word}
-            </span>
-            <span className="text-white/40 text-xl">✦</span>
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex gap-8 px-4" aria-hidden={copy === 1}>
+            {[...WORDS, ...WORDS].map((word, i) => (
+              <div key={i} className="flex items-center gap-8">
+                <span className="text-white/90 font-caveat font-bold tracking-widest text-lg md:text-xl">
+                  {word}
+                </span>
+                <span className="text-white/40 text-xl">✦</span>
+              </div>
+            ))}
           </div>
         ))}
-      </motion.div>
-      <motion.div
-        initial={{ x: direction === "left" ? 0 : "-50%" }}
-        animate={{ x: direction === "left" ? "-50%" : 0 }}
-        transition={{
-          duration: 30,
-          ease: "linear",
-          repeat: Infinity,
-        }}
-        className="flex gap-8 px-4 will-change-transform transform-gpu"
-      >
-        {[...WORDS, ...WORDS].map((word, i) => (
-          <div key={i} className="flex items-center gap-8">
-            <span className="text-white/90 font-caveat font-bold tracking-widest text-lg md:text-xl">
-              {word}
-            </span>
-            <span className="text-white/40 text-xl">✦</span>
-          </div>
-        ))}
-      </motion.div>
+      </div>
     </div>
   );
 };

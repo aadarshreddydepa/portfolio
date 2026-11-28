@@ -81,7 +81,7 @@ export default function Collaboration() {
             style={{ top: 0, left: 0 }}
           >
             <Image
-              src="/Images/ME.png"
+              src="/Images/ME.webp"
               alt="Me"
               fill
               className="object-cover"

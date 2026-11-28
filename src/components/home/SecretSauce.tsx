@@ -338,7 +338,7 @@ export default function SecretSauce() {
           className="relative w-[280px] h-[280px] sm:w-[300px] sm:h-[300px] md:w-[400px] md:h-[400px] mix-blend-screen opacity-80 will-change-transform"
         >
           <Image
-            src="/Images/blob.png"
+            src="/Images/blob.webp"
             alt="Organic 3D Blob"
             fill
             className="object-contain select-none pointer-events-none"

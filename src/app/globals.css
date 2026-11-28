@@ -159,3 +159,70 @@ body {
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.1);
   color: transparent;
 }
+
+/* ---------- Performance: lite mode ----------
+   <html class="lite"> is set before first paint on low-core / low-memory
+   machines (see layout.tsx). Backdrop blur is the single most expensive
+   effect on integrated graphics, so it is switched off there. */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ---------- Compositor-only loops (no JavaScript per frame) ---------- */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  animation: marquee var(--marquee-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes float-y {
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+.float-y {
+  animation: float-y var(--float-duration, 6s) ease-in-out infinite;
+}
+
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit {
+  animation: orbit 7s linear infinite;
+}
+
+@keyframes ring-spin {
+  from {
+    transform: rotateX(-8deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-8deg) rotateY(360deg);
+  }
+}
+.ring-3d {
+  transform-style: preserve-3d;
+  animation: ring-spin var(--ring-duration, 40s) linear infinite;
+}
+
+/* Loops pause while their section is off screen (see useOffscreenPause). */
+[data-offscreen="true"] :is(.marquee, .float-y, .orbit, .ring-3d) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee,
+  .float-y,
+  .orbit,
+  .ring-3d {
+    animation: none;
+  }
+}

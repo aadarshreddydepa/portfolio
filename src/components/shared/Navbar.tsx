@@ -152,7 +152,7 @@ export default function Navbar() {
                             className="group relative col-span-1 h-[320px] rounded-2xl overflow-hidden bg-[#1A1A1A]"
                           >
                             <Image
-                              src="/Images/GuestBook.png"
+                              src="/Images/GuestBook.webp"
                               alt="Guestbook"
                               fill
                               className="object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 group-hover:opacity-100"
@@ -173,7 +173,7 @@ export default function Navbar() {
                             className="group relative col-span-1 h-[320px] rounded-2xl overflow-hidden bg-[#1A1A1A]"
                           >
                             <Image
-                              src="/Images/Himalaya.png"
+                              src="/Images/Himalaya.webp"
                               alt="Bucket List"
                               fill
                               className="object-cover group-hover:scale-105 transition-all duration-500 opacity-40 group-hover:opacity-[0.76]"

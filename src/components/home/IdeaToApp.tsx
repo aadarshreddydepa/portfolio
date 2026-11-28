@@ -16,7 +16,7 @@ export default function IdeaToApp() {
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/Images/background.png"
+          src="/Images/background.webp"
           alt="Background"
           fill
           className="object-cover opacity-40"

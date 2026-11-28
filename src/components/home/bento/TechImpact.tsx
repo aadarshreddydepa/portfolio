@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import { useOffscreenPause } from "@/components/shared/Motion";
 import { ArrowRight } from "lucide-react";
 
 const row1 = [
@@ -38,49 +39,69 @@ const row3 = [
   { name: "Git", icon: "https://cdn.simpleicons.org/git" },
 ];
 
-const MarqueeRow = ({
+/**
+ * A ring of tech pills rotating in real 3D space. Pure CSS: each pill is
+ * placed around a cylinder with rotateY + translateZ, and the whole ring
+ * spins with one compositor animation.
+ */
+const TechRing = ({
   items,
-  direction = "left",
-  speed = 20,
+  reverse = false,
+  duration = 40,
 }: {
   items: typeof row1;
-  direction?: "left" | "right";
-  speed?: number;
+  reverse?: boolean;
+  duration?: number;
 }) => {
+  const radius = Math.round((items.length * 176) / (2 * Math.PI));
   return (
-    <div className="flex overflow-hidden relative w-full py-2">
-      <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0a0a0a] to-transparent z-10" />
-      <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10" />
-
-      <motion.div
-        initial={{ x: direction === "left" ? 0 : "-50%" }}
-        animate={{ x: direction === "left" ? "-50%" : 0 }}
-        transition={{
-          duration: speed,
-          ease: "linear",
-          repeat: Infinity,
-        }}
-        className="flex gap-6 pr-6 whitespace-nowrap"
+    <div className="relative h-14 w-full [perspective:1100px]">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#0a0a0a] to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#0a0a0a] to-transparent" />
+      <div
+        className="ring-3d absolute left-1/2 top-1/2 h-0 w-0"
+        style={
+          {
+            "--ring-duration": `${duration}s`,
+            animationDirection: reverse ? "reverse" : "normal",
+          } as CSSProperties
+        }
       >
-        {[...items, ...items, ...items, ...items].map((tech, index) => (
+        {items.map((tech, i) => (
           <div
-            key={index}
-            className="flex items-center gap-3 px-9 py-2.5 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+            key={tech.name}
+            className="absolute left-0 top-0 flex h-11 w-[160px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-white/10 bg-[#161616] [backface-visibility:hidden]"
+            style={{
+              transform: `translate(-50%, -50%) rotateY(${
+                (i * 360) / items.length
+              }deg) translateZ(${radius}px)`,
+            }}
           >
-            <img src={tech.icon} alt={tech.name} className="w-5 h-5" />
-            <span className="text-base font-medium text-white/80">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={tech.icon}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-5 w-5"
+            />
+            <span className="text-sm font-medium text-white/80">
               {tech.name}
             </span>
           </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 };
 
 export default function TechImpact() {
+  const ref = useOffscreenPause<HTMLDivElement>();
   return (
-    <div className="h-full flex flex-col bg-[#0a0a0a] border border-white/10 rounded-3xl relative overflow-hidden">
+    <div
+      ref={ref}
+      className="h-full flex flex-col bg-[#0a0a0a] border border-white/10 rounded-3xl relative overflow-hidden"
+    >
       {/* Tech Stack Section */}
       <div className="p-8 pb-0 relative z-20 w-full min-w-0">
         <div className="text-center mb-8">
@@ -92,10 +113,10 @@ export default function TechImpact() {
           </h3>
         </div>
 
-        <div className="flex flex-col gap-4 mb-8 -mx-4 w-[calc(100%+2rem)]">
-          <MarqueeRow items={row1} direction="left" speed={40} />
-          <MarqueeRow items={row2} direction="right" speed={34} />
-          <MarqueeRow items={row3} direction="left" speed={46} />
+        <div className="flex flex-col gap-4 mb-6 -mx-8 w-[calc(100%+4rem)] overflow-hidden py-6">
+          <TechRing items={row1} duration={42} />
+          <TechRing items={row2} duration={36} reverse />
+          <TechRing items={row3} duration={50} />
         </div>
       </div>
 
@@ -130,7 +151,9 @@ export default function TechImpact() {
               <h4 className="text-xl sm:text-2xl font-medium text-white mb-2">
                 Websites that
               </h4>
-              <h4 className="text-3xl sm:text-5xl font-bold text-blue-500 mb-8">Impact.</h4>
+              <h4 className="text-3xl sm:text-5xl font-bold text-blue-500 mb-8">
+                Impact.
+              </h4>
 
               <div className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white text-black text-sm font-bold hover:scale-105 transition-transform cursor-pointer">
                 Start Project <ArrowRight size={14} />
@@ -138,7 +161,13 @@ export default function TechImpact() {
             </div>
 
             {/* Glow */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[200px] h-[150px] bg-blue-500/20 blur-[80px] rounded-full pointer-events-none" />
+            <div
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[420px] h-[300px] pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(closest-side, rgba(59,130,246,0.22), transparent)",
+              }}
+            />
           </div>
         </div>
       </div>

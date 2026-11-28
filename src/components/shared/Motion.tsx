@@ -24,6 +24,9 @@ import {
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Weak machines keep native scrolling: it runs off the main thread, so it
+    // stays smooth even when JavaScript is busy.
+    if (document.documentElement.classList.contains("lite")) return;
     const lenis = new Lenis({ lerp: 0.1 });
     let frame = requestAnimationFrame(function raf(time: number) {
       lenis.raf(time);
@@ -35,6 +38,27 @@ export function SmoothScroll() {
     };
   }, []);
   return null;
+}
+
+/**
+ * Marks an element `data-offscreen` while it is outside the viewport, which
+ * pauses every CSS loop inside it (see globals.css).
+ */
+export function useOffscreenPause<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        el.dataset.offscreen = String(!entry.isIntersecting);
+      },
+      { rootMargin: "150px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return ref;
 }
 
 /** Thin gradient bar pinned to the top that fills as the page scrolls. */
