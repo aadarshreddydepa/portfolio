@@ -287,6 +287,7 @@ export default function Navbar() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              data-lenis-prevent
               className="absolute top-full left-0 right-0 bg-[#0a0a0a] border-b border-white/10 p-6 md:hidden flex flex-col gap-4 shadow-2xl pointer-events-auto h-[100dvh] overflow-y-auto pb-32"
             >
             {navLinks.map((link) => (

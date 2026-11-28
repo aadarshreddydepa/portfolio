@@ -7,17 +7,30 @@ import { MapPin, Briefcase } from "lucide-react";
 
 const experiences = [
   {
+    startDate: "JUN 2026 - PRESENT",
+    company: "WINIT",
+    role: "Full Stack Developer (Software Trainee)",
+    location: "Hyderabad, India",
+    type: "On-site",
+    description: [
+      "Developing new features for an enterprise Sales Force Automation and retail execution platform using C#, React.js, React Native, TypeScript and PostgreSQL in a micro-services architecture, for FMCG and retail clients including Arla Foods, Choithrams, Al Islami and Zad Holding.",
+      "Optimized slow database queries and API responses from 10 seconds to 2 seconds (80% faster) by removing redundant API calls, using bulk data retrieval and writing index-friendly SQL.",
+      "Built business performance reports and dashboards, offline-first React Native features with SQLite sync, and Python automation for migrations, backfills and resync jobs, working with RabbitMQ and Redis across backend services.",
+    ],
+    tech: ["C#", "React", "React Native", "TypeScript", "PostgreSQL", "RabbitMQ", "Redis"],
+  },
+  {
     startDate: "JAN 2026 - APR 2026",
     company: "Mphasis",
     role: "Associate Software Engineer Trainee",
     location: "Chennai, India",
     type: "On-site",
     description: [
-      "Joining the engineering team to contribute to scalable enterprise applications, focusing on backend optimization and seamless API integrations.",
-      "Working closely with senior engineers and product managers in an Agile environment to translate complex requirements into robust, maintainable code.",
-      "Gaining hands-on experience with cloud infrastructure and microservices architecture, ensuring high availability and performance for mission-critical systems.",
+      "Engineered and maintained enterprise web applications using .NET Framework, C#, Angular and SQL Server following Agile SDLC practices.",
+      "Designed and implemented 20+ RESTful APIs and improved API performance by 25% through database indexing, query enhancement and efficient data retrieval strategies.",
+      "Deployed applications on AWS EC2 with S3 storage, automated Jenkins CI/CD pipelines to cut deployment time by 40%, and reduced recurring defects by 30% through debugging, log analysis and monitoring.",
     ],
-    tech: [".NET", "Angular", "React", "AWS", "Microservices", "Docker"],
+    tech: [".NET", "C#", "Angular", "SQL Server", "AWS", "Jenkins"],
   },
   {
     startDate: "2024 - PRESENT",

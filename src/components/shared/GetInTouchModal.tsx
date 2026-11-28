@@ -24,7 +24,7 @@ export default function GetInTouchModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center sm:px-4 pb-4 md:pb-0">
+        <div data-lenis-prevent className="fixed inset-0 z-50 flex items-end md:items-center justify-center sm:px-4 pb-4 md:pb-0">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}

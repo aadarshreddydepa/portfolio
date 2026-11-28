@@ -12,6 +12,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/shared/Providers";
+import { ScrollProgress, SmoothScroll } from "@/components/shared/Motion";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -73,7 +74,8 @@ const caveat = Caveat({
 
 export const metadata: Metadata = {
   title: "Aadarsh Reddy Depa | Full Stack Developer",
-  description: "Personal portfolio showcasing my work and skills.",
+  description:
+    "Full Stack Software Engineer building scalable backends, REST APIs and web & mobile apps with Python, C#, Django, FastAPI, React and PostgreSQL.",
   icons: {
     icon: "/Logo/AR.png",
   },
@@ -89,6 +91,8 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} ${instrumentSerif.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${monoton.variable} ${orbitron.variable} ${doto.variable} ${caveat.variable} antialiased bg-background text-foreground selection:bg-white/20 selection:text-white transition-colors duration-300`}
       >
+        <SmoothScroll />
+        <ScrollProgress />
         <Providers>{children}</Providers>
       </body>
     </html>

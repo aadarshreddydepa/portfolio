@@ -5,29 +5,37 @@ import { ArrowRight } from "lucide-react";
 
 const row1 = [
   { name: "Python", icon: "https://cdn.simpleicons.org/python" },
-  { name: "Java", icon: "https://cdn.simpleicons.org/openjdk" },
-  { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript" },
+  { name: "C# / .NET", icon: "https://cdn.simpleicons.org/dotnet" },
   { name: "TypeScript", icon: "https://cdn.simpleicons.org/typescript" },
-  { name: "HTML", icon: "https://cdn.simpleicons.org/html5" },
-  { name: "CSS", icon: "/Logo/css3.svg" },
+  { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript" },
+  { name: "Java", icon: "https://cdn.simpleicons.org/openjdk" },
+  { name: "Django", icon: "https://cdn.simpleicons.org/django/44B78B" },
+  { name: "FastAPI", icon: "https://cdn.simpleicons.org/fastapi" },
+  { name: "Flask", icon: "https://cdn.simpleicons.org/flask/white" },
 ];
 
 const row2 = [
   { name: "React", icon: "https://cdn.simpleicons.org/react" },
+  { name: "React Native", icon: "https://cdn.simpleicons.org/react" },
+  { name: "Next.js", icon: "https://cdn.simpleicons.org/nextdotjs/white" },
+  { name: "Angular", icon: "https://cdn.simpleicons.org/angular" },
   { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs" },
-  { name: "Flask", icon: "https://cdn.simpleicons.org/flask/white" },
-  { name: "FastAPI", icon: "https://cdn.simpleicons.org/fastapi" },
-  { name: "Docker", icon: "https://cdn.simpleicons.org/docker" },
-  { name: "Git", icon: "https://cdn.simpleicons.org/git" },
+  { name: "Tailwind CSS", icon: "https://cdn.simpleicons.org/tailwindcss" },
+  { name: "HTML", icon: "https://cdn.simpleicons.org/html5" },
+  { name: "CSS", icon: "/Logo/css3.svg" },
 ];
 
 const row3 = [
   { name: "PostgreSQL", icon: "https://cdn.simpleicons.org/postgresql" },
+  { name: "MySQL", icon: "https://cdn.simpleicons.org/mysql" },
   { name: "MongoDB", icon: "https://cdn.simpleicons.org/mongodb" },
+  { name: "Redis", icon: "https://cdn.simpleicons.org/redis" },
+  { name: "RabbitMQ", icon: "https://cdn.simpleicons.org/rabbitmq" },
   { name: "AWS", icon: "/Logo/amazon.svg" },
+  { name: "Docker", icon: "https://cdn.simpleicons.org/docker" },
+  { name: "Jenkins", icon: "https://cdn.simpleicons.org/jenkins" },
   { name: "Linux", icon: "https://cdn.simpleicons.org/linux/white" },
-  { name: "PyTorch", icon: "https://cdn.simpleicons.org/pytorch" },
-  { name: "OpenCV", icon: "https://cdn.simpleicons.org/opencv" },
+  { name: "Git", icon: "https://cdn.simpleicons.org/git" },
 ];
 
 const MarqueeRow = ({
@@ -85,9 +93,9 @@ export default function TechImpact() {
         </div>
 
         <div className="flex flex-col gap-4 mb-8 -mx-4 w-[calc(100%+2rem)]">
-          <MarqueeRow items={row1} direction="left" speed={30} />
-          <MarqueeRow items={row2} direction="right" speed={25} />
-          <MarqueeRow items={row3} direction="left" speed={35} />
+          <MarqueeRow items={row1} direction="left" speed={40} />
+          <MarqueeRow items={row2} direction="right" speed={34} />
+          <MarqueeRow items={row3} direction="left" speed={46} />
         </div>
       </div>
 

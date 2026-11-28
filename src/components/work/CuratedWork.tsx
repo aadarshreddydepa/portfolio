@@ -1,492 +1,672 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import {
-  motion,
-  useScroll,
-  useTransform,
-  useInView,
   AnimatePresence,
+  motion,
+  useInView,
+  useMotionTemplate,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
 } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Star, Github, Globe } from "lucide-react";
+import { ArrowUpRight, Github, Globe } from "lucide-react";
+import { CountUp } from "@/components/shared/Motion";
 
 // --- Types ---
-interface TechBadge {
+interface Metric {
+  value: number;
+  suffix: string;
   label: string;
-  icon?: any;
 }
 
 interface Project {
   id: string;
   title: string;
   label: string;
+  tagline: string;
   description: string;
+  metrics?: Metric[];
   features: string[];
-  techStack: TechBadge[];
-  image: string;
-  images?: string[]; // Optional array for slideshows
-  link: string;
-  github?: string;
-  color: string; // For the card background/glow
+  techStack: string[];
+  images: string[];
+  live?: string;
+  github: string;
+  /** Tailwind gradient stops, matching text colour and raw glow colour. */
+  color: string;
+  accent: string;
+  glow: string;
 }
 
 // --- Data ---
 const projects: Project[] = [
   {
-    id: "video-summarization",
-    title: "Dynamic Video Summarization",
-    label: "AI / ML Research",
-    description:
-      "Developed an AI-driven video summarization model leveraging Transformer architectures to generate concise video highlights dynamically. Integrated frame-level feature extraction with deep learning models and attention mechanisms.",
-    features: [
-      "Transformer architectures for video highlights",
-      "Frame-level feature extraction with Deep Learning",
-      "Applied attention mechanisms for context",
-      "Streamlined visualization interface",
-    ],
-    techStack: [
-      { label: "Python" },
-      { label: "PyTorch" },
-      { label: "Transformers" },
-      { label: "OpenCV" },
-      { label: "Scikit-learn" },
-    ],
-    image: "/Images/VideoSummarizer/dashboard.png", // Placeholder - User can update
-    link: "https://github.com/aadarshreddydepa",
-    github: "https://github.com/aadarshreddydepa/Dynamic-Video-Summarization",
-    color: "from-pink-500 to-rose-500",
-  },
-  {
     id: "syndicator",
     title: "Syndicator",
-    label: "Mobile Finance Manager",
+    label: "Full Stack Scalable Application",
+    tagline: "Built to stay fast when 500 people show up at once.",
     description:
-      "An intuitive mobile companion for organizing your digital wallets and analyzing your financial health through interactive charts. Take control of your financial life with Finote, a powerful personal finance manager.",
+      "Syndicator tracks syndicated investments end to end: who put money in, what came back and what is still pending. Under the hood it is a modular React and Django system, load-tested with 500+ simulated concurrent users and tuned at the database layer.",
+    metrics: [
+      { value: 500, suffix: "+", label: "concurrent users" },
+      { value: 15, suffix: "+", label: "REST endpoints" },
+      { value: 28, suffix: "%", label: "faster queries" },
+    ],
     features: [
-      "Create and manage multiple wallets",
-      "Visualize spending trends with charts",
-      "Secure login and authentication",
-      "Real-time cloud sync",
+      "20+ reusable React components, 35% less UI code",
+      "Indexing & ORM refinement cut query time by 28%",
+      "Token-based auth behind strict CORS rules",
+      "15+ REST endpoints for secure data exchange",
     ],
-    techStack: [
-      { label: "React Native" },
-      { label: "Expo" },
-      { label: "Firebase" },
-      { label: "TypeScript" },
-    ],
-    image: "/Images/Syndicator/Dashboard_dark.png",
-    images: [
-      "/Images/Syndicator/Dashboard_dark.png",
-      "/Images/Syndicator/Login_dark.png",
-    ],
-    link: "https://syndicator.houseofdarmoji.com/",
+    techStack: ["React.js", "TypeScript", "Django", "PostgreSQL", "REST APIs"],
+    images: ["/Images/Covers/syndicator.jpg"],
+    live: "https://syndicator.houseofdarmoji.com/",
     github: "https://github.com/aadarshreddydepa/Syndicator_FE",
     color: "from-blue-500 to-cyan-500",
+    accent: "text-cyan-400",
+    glow: "rgba(34,211,238,0.35)",
   },
   {
     id: "cold-mail",
     title: "Cold Mail Generator",
-    label: "Generative AI Tool",
+    label: "AI-Powered Web Application",
+    tagline: "Your resume in, a tailored cold email out.",
     description:
-      "Built a full-stack app to generate personalized cold/job application emails using user resumes. Integrated LLaMA 3.1 via Groq for dynamic, context-aware email content creation.",
+      "Paste a job post, upload a resume, and a Retrieval-Augmented Generation pipeline pulls the most relevant experience while an LLM writes the email around it. Built API-first on FastAPI and sized for 1,000+ generations a day.",
+    metrics: [
+      { value: 85, suffix: "%+", label: "contextual accuracy" },
+      { value: 1000, suffix: "+", label: "daily requests" },
+      { value: 60, suffix: "%", label: "less malformed traffic" },
+    ],
     features: [
-      "LLaMA 3.1 & Groq integration",
-      "Context-aware email generation",
-      "Resume parsing & job matching",
-      "Glassmorphism UI design",
+      "RAG over vector embeddings for 85%+ accuracy",
+      "20% higher click-through on generated emails",
+      "Pydantic validation blocks 60% of malformed traffic",
+      "1,000+ daily requests with zero degradation",
     ],
-    techStack: [
-      { label: "Next.js" },
-      { label: "FastAPI" },
-      { label: "LangChain" },
-      { label: "ChromaDB" },
-      { label: "Groq" },
-    ],
-    image: "/Images/ColdMail/home.png",
-    link: "#",
+    techStack: ["FastAPI", "Python", "LLM", "RAG", "Vector DB", "React.js"],
+    images: ["/Images/Covers/coldmail.jpg"],
     github: "https://github.com/aadarshreddydepa/Cold-Mail-Generator",
     color: "from-purple-500 to-indigo-500",
+    accent: "text-purple-400",
+    glow: "rgba(168,85,247,0.35)",
   },
   {
     id: "saloon-app",
     title: "Saloon App",
-    label: "Mobile Application",
+    label: "Role-Based Service Platform",
+    tagline: "One app, three very different users.",
     description:
-      "Developed a full-featured salon booking application supporting three distinct user roles (customer, barber, salon owner). Engineered real-time appointment management and role-based dashboards.",
+      "Customers book, barbers manage their chairs and owners run the shop, each from their own role-aware view. A Django REST backend enforces who can do what, wrapped in a glossy black-and-silver React Native UI.",
+    metrics: [
+      { value: 3, suffix: "", label: "user roles (RBAC)" },
+      { value: 12, suffix: "+", label: "REST endpoints" },
+      { value: 25, suffix: "%", label: "faster execution" },
+    ],
     features: [
-      "Three distinct user roles (RBAC)",
-      "Real-time appointment management",
-      "Cloudinary image uploads",
-      "Secure JWT Authentication",
+      "JWT auth with role-based access for 3 user types",
+      "12+ endpoints for booking & scheduling",
+      "Workflow execution time cut by 25%",
+      "Structured exception handling & validation",
     ],
-    techStack: [
-      { label: "React Native" },
-      { label: "Django REST" },
-      { label: "Expo" },
-      { label: "PostgreSQL" },
-    ],
-    image: "/Images/salon_mockup.png", // Fallback
-    images: [
-      "/Images/Saloon/login.png",
-      "/Images/Saloon/home.png",
-      "/Images/Saloon/list.png",
-    ],
-    link: "#",
+    techStack: ["React Native", "Django REST", "PostgreSQL", "JWT"],
+    images: ["/Images/Covers/saloon.jpg"],
     github: "https://github.com/aadarshreddydepa/Saloon-App",
     color: "from-orange-500 to-red-500",
+    accent: "text-orange-400",
+    glow: "rgba(249,115,22,0.35)",
+  },
+  {
+    id: "video-summarization",
+    title: "Dynamic Video Summarization",
+    label: "AI / ML Research",
+    tagline: "Hours of footage, minutes of highlights.",
+    description:
+      "A research project that teaches a Transformer to watch video the way an editor does: scoring every frame for importance with attention, then stitching the best moments into a concise summary.",
+    features: [
+      "Transformer-based highlight detection",
+      "Frame-level deep feature extraction",
+      "Attention mechanisms that keep context",
+      "Streamlined visualization interface",
+    ],
+    techStack: ["Python", "PyTorch", "Transformers", "OpenCV", "Scikit-learn"],
+    images: ["/Images/Covers/video.jpg"],
+    github: "https://github.com/aadarshreddydepa/Dynamic-Video-Summarization",
+    color: "from-pink-500 to-rose-500",
+    accent: "text-pink-400",
+    glow: "rgba(236,72,153,0.35)",
   },
 ];
 
-// --- Components ---
+const ease = [0.16, 1, 0.3, 1] as const;
+const pad = (n: number) => String(n).padStart(2, "0");
 
 const SparkleIcon = ({ className }: { className?: string }) => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
-  >
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
     <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
   </svg>
 );
 
-import {
-  Code,
-  Terminal,
-  Atom,
-  Database,
-  Cpu,
-  Layers,
-  FileCode,
-  Smartphone,
-  Zap,
-  Server,
-} from "lucide-react";
-
-const getTechIcon = (label: string) => {
-  const lower = label.toLowerCase();
-  if (lower.includes("react")) return Atom;
-  if (lower.includes("python") || lower.includes("django")) return Terminal;
-  if (
-    lower.includes("data") ||
-    lower.includes("sql") ||
-    lower.includes("firebase") ||
-    lower.includes("chromadb") ||
-    lower.includes("postgresql")
-  )
-    return Database;
-  if (lower.includes("next") || lower.includes("web") || lower.includes("vite"))
-    return Globe;
-  if (
-    lower.includes("ai") ||
-    lower.includes("ml") ||
-    lower.includes("gpt") ||
-    lower.includes("llama") ||
-    lower.includes("groq") ||
-    lower.includes("pytorch") ||
-    lower.includes("transformers") ||
-    lower.includes("opencv") ||
-    lower.includes("scikit-learn") ||
-    lower.includes("langchain")
-  )
-    return Cpu;
-  if (lower.includes("expo") || lower.includes("mobile")) return Smartphone;
-  if (lower.includes("fastapi")) return Zap;
-  return Code; // Default
+// --- Project copy: title, metrics, features, stack and links ---
+const rise = {
+  hidden: { opacity: 0, y: 18, filter: "blur(6px)" },
+  show: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { duration: 0.6, ease },
+  },
 };
-
-const Badge = ({ label }: TechBadge) => {
-  const Icon = getTechIcon(label);
-  return (
-    <span className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-300 bg-[#1A1A1A] border border-white/10 rounded-lg shadow-sm hover:border-white/20 hover:text-white transition-colors cursor-default">
-      <Icon size={14} className="text-gray-500" />
-      {label}
-    </span>
-  );
+const pop = {
+  hidden: { opacity: 0, scale: 0.7, y: 14 },
+  show: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { type: "spring" as const, stiffness: 320, damping: 20 },
+  },
 };
+const slide = {
+  hidden: { opacity: 0, x: -18 },
+  show: { opacity: 1, x: 0, transition: { duration: 0.5, ease } },
+};
+const group = (stagger: number) => ({
+  hidden: {},
+  show: { transition: { staggerChildren: stagger } },
+});
 
-// ... (imports)
+const ProjectDetails = ({ project }: { project: Project }) => (
+  <motion.div
+    initial="hidden"
+    whileInView="show"
+    viewport={{ once: true, margin: "-60px" }}
+    exit={{
+      opacity: 0,
+      y: -24,
+      filter: "blur(8px)",
+      transition: { duration: 0.25 },
+    }}
+    variants={group(0.09)}
+  >
+    {/* Label with a line that draws itself */}
+    <motion.div variants={rise} className="mb-4 flex items-center gap-3">
+      <motion.span
+        variants={{
+          hidden: { scaleX: 0 },
+          show: { scaleX: 1, transition: { duration: 0.8, ease } },
+        }}
+        className={`h-[2px] w-10 origin-left bg-gradient-to-r ${project.color}`}
+      />
+      <span
+        className={`text-xs font-bold uppercase tracking-[0.2em] ${project.accent}`}
+      >
+        {project.label}
+      </span>
+    </motion.div>
 
-// --- Mobile Project Details Component ---
-const MobileProjectDetails = ({ project }: { project: Project }) => {
-  return (
-    <div className="lg:hidden px-6 pb-24 text-left">
-      <div className="flex items-center gap-4 mb-6">
-        <div className={`h-[2px] w-12 bg-gradient-to-r ${project.color}`} />
-        <h3 className="text-3xl font-serif font-bold text-white">
-          {project.title}
-        </h3>
-      </div>
+    {/* Title: each word rises out of a mask */}
+    <motion.h3
+      variants={group(0.08)}
+      className="mb-3 font-serif text-3xl font-bold leading-[1.1] text-white md:text-5xl"
+    >
+      {project.title.split(" ").map((word, i) => (
+        <span
+          key={i}
+          className="-mb-[0.15em] mr-[0.25em] inline-block overflow-hidden pb-[0.15em] align-bottom"
+        >
+          <motion.span
+            variants={{
+              hidden: { y: "115%", rotate: 6 },
+              show: {
+                y: 0,
+                rotate: 0,
+                transition: { duration: 0.8, ease },
+              },
+            }}
+            className="inline-block origin-bottom-left"
+          >
+            {word}
+          </motion.span>
+        </span>
+      ))}
+    </motion.h3>
 
-      <p className="text-[17px] text-white/60 leading-relaxed mb-8 font-light">
-        {project.description}
-      </p>
+    <motion.p
+      variants={rise}
+      className={`animate-gradient-text mb-5 bg-gradient-to-r ${project.color} bg-clip-text font-serif text-xl italic text-transparent md:text-2xl`}
+    >
+      {project.tagline}
+    </motion.p>
 
-      <ul className="space-y-4 mb-10">
-        {project.features.map((feature, i) => {
-          const iconColor = project.color
-            .split(" ")[0]
-            .replace("from-", "text-");
-          return (
-            <li key={i} className="flex items-start gap-3">
-              <SparkleIcon className={`w-5 h-5 shrink-0 ${iconColor} mt-0.5`} />
-              <span className="text-white/80 text-[15px]">{feature}</span>
-            </li>
-          );
-        })}
-      </ul>
+    <motion.p
+      variants={rise}
+      className="mb-7 text-base font-light leading-relaxed text-white/60"
+    >
+      {project.description}
+    </motion.p>
 
-      <div className="flex flex-wrap gap-2 mb-10">
-        {project.techStack.map((tech, i) => (
-          <Badge key={i} {...tech} />
+    {project.metrics && (
+      <motion.div variants={group(0.1)} className="mb-7 grid grid-cols-3 gap-3">
+        {project.metrics.map((m) => (
+          <motion.div
+            key={m.label}
+            variants={pop}
+            whileHover={{ y: -5, scale: 1.04 }}
+            className="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] px-2.5 py-3 sm:px-4"
+          >
+            <div
+              aria-hidden
+              className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${project.color} opacity-70`}
+            />
+            <div
+              className={`bg-gradient-to-r ${project.color} bg-clip-text font-serif text-2xl text-transparent sm:text-3xl`}
+            >
+              <CountUp to={m.value} suffix={m.suffix} duration={1.4} />
+            </div>
+            <div className="mt-1 break-words text-[10px] font-bold uppercase leading-tight tracking-wide text-white/40 sm:text-[11px] sm:tracking-widest">
+              {m.label}
+            </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
+    )}
 
-      <div className="flex flex-wrap gap-4 sm:gap-6">
-        {project.github && (
-          <Link
-            href={project.github}
-            className="flex items-center gap-2 text-white/50 hover:text-white transition-colors"
+    <motion.ul
+      variants={group(0.07)}
+      className="mb-7 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:[@media(max-height:820px)]:hidden"
+    >
+      {project.features.map((feature) => (
+        <motion.li
+          key={feature}
+          variants={slide}
+          className="flex items-start gap-2.5"
+        >
+          <motion.span
+            variants={{
+              hidden: { scale: 0, rotate: -180 },
+              show: {
+                scale: 1,
+                rotate: 0,
+                transition: { type: "spring", stiffness: 260, damping: 14 },
+              },
+            }}
+            className="mt-1 shrink-0"
           >
-            <Github size={20} />
-            <span className="text-sm uppercase tracking-widest font-bold">
-              Code
-            </span>
-          </Link>
-        )}
-        {project.link && (
-          <Link
-            href={project.link}
-            className="flex items-center gap-2 text-white/50 hover:text-white transition-colors"
-          >
-            <Globe size={20} />
-            <span className="text-sm uppercase tracking-widest font-bold">
-              Live Demo
-            </span>
-          </Link>
-        )}
-      </div>
-    </div>
-  );
-};
+            <SparkleIcon className={`h-3.5 w-3.5 ${project.accent}`} />
+          </motion.span>
+          <span className="text-sm leading-snug text-white/75">{feature}</span>
+        </motion.li>
+      ))}
+    </motion.ul>
 
-const ProjectCard = ({
+    <motion.div variants={group(0.05)} className="mb-8 flex flex-wrap gap-2">
+      {project.techStack.map((tech) => (
+        <motion.span
+          key={tech}
+          variants={pop}
+          whileHover={{ y: -3 }}
+          className="cursor-default rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-1.5 text-sm font-medium text-gray-300 transition-colors hover:border-white/25 hover:text-white"
+        >
+          {tech}
+        </motion.span>
+      ))}
+    </motion.div>
+
+    <motion.div variants={rise} className="flex flex-wrap gap-3">
+      {project.live && (
+        <a
+          href={project.live}
+          target="_blank"
+          rel="noreferrer"
+          className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-white px-5 py-2.5 text-sm font-bold text-black transition-transform hover:scale-105 active:scale-95"
+        >
+          <span
+            aria-hidden
+            className={`absolute inset-0 -translate-x-full bg-gradient-to-r ${project.color} opacity-30 transition-transform duration-500 group-hover/btn:translate-x-0`}
+          />
+          <Globe size={16} className="relative" />
+          <span className="relative">Live Demo</span>
+          <ArrowUpRight
+            size={16}
+            className="relative transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5"
+          />
+        </a>
+      )}
+      <a
+        href={project.github}
+        target="_blank"
+        rel="noreferrer"
+        className="group/btn inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-bold text-white transition-all hover:scale-105 hover:bg-white/10 active:scale-95"
+      >
+        <Github size={16} />
+        Source Code
+        <ArrowUpRight
+          size={16}
+          className="transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5"
+        />
+      </a>
+    </motion.div>
+  </motion.div>
+);
+
+// --- Project visual: scroll-reactive, cursor-tilting screenshot frame ---
+const ProjectVisual = ({
   project,
+  index,
   setActiveProject,
 }: {
   project: Project;
+  index: number;
   setActiveProject: (id: string) => void;
 }) => {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { margin: "-50% 0px -50% 0px" });
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [currentImage, setCurrentImage] = useState(0);
 
   useEffect(() => {
-    if (isInView) {
-      setActiveProject(project.id);
-    }
+    if (isInView) setActiveProject(project.id);
   }, [isInView, project.id, setActiveProject]);
 
-  // Slideshow Effect for multi-image projects
+  // Slideshow for multi-screen projects
   useEffect(() => {
-    if (!project.images || project.images.length <= 1) return;
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % project.images!.length);
-    }, 3000); // Change image every 3 seconds
+    if (project.images.length <= 1) return;
+    const interval = setInterval(
+      () => setCurrentImage((prev) => (prev + 1) % project.images.length),
+      3000,
+    );
     return () => clearInterval(interval);
   }, [project.images]);
+
+  // Scroll: the frame swells into focus, the big index number drifts
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.88, 1, 0.88]);
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 0.3, 0.7, 1],
+    [0.3, 1, 1, 0.3],
+  );
+  const numberY = useTransform(scrollYProgress, [0, 1], [80, -80]);
+
+  // Cursor: 3D tilt + glare
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const spring = { stiffness: 200, damping: 20 };
+  const rotateX = useSpring(useTransform(py, [0, 1], [7, -7]), spring);
+  const rotateY = useSpring(useTransform(px, [0, 1], [-7, 7]), spring);
+  const glareX = useTransform(px, (v) => v * 100);
+  const glareY = useTransform(py, (v) => v * 100);
+  const glare = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(255,255,255,0.14), transparent 55%)`;
+
+  const onMove = (e: MouseEvent<HTMLAnchorElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - rect.left) / rect.width);
+    py.set((e.clientY - rect.top) / rect.height);
+  };
+  const onLeave = () => {
+    px.set(0.5);
+    py.set(0.5);
+  };
 
   return (
     <div
       ref={ref}
-      className="min-h-[50vh] md:min-h-screen flex items-center justify-center p-6 md:p-12"
+      id={`project-${project.id}`}
+      className="relative flex min-h-[50vh] items-center justify-center p-2 pt-16 sm:p-6 md:min-h-screen md:p-12"
     >
-      <Link
-        href={project.link}
-        className="block w-full max-w-3xl transform transition-transform duration-500 hover:scale-[1.02]"
+      {/* Oversized index number */}
+      <motion.span
+        aria-hidden
+        style={{ y: numberY }}
+        className="stroke-text pointer-events-none absolute left-0 top-[8%] select-none font-serif text-[7rem] font-bold leading-none md:top-[12%] md:text-[11rem]"
       >
-        {/* Outer Frame */}
-        <div
-          className={`relative aspect-[4/3.2] rounded-[2.5rem] p-3 md:p-4 border border-white/10 bg-[#0a0a0a] shadow-2xl group overflow-hidden`}
+        {pad(index + 1)}
+      </motion.span>
+
+      <motion.div style={{ scale, opacity }} className="w-full max-w-3xl">
+        <motion.div
+          initial={{ opacity: 0, y: 80, rotateX: 18 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 1.1, ease }}
+          style={{ perspective: 1200, transformPerspective: 1200 }}
         >
-          {/* Background Color / Glow from the project color */}
-          <div
-            className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-10 group-hover:opacity-20 transition-opacity duration-500`}
-          />
+          <motion.div
+            animate={{ y: [0, -12, 0] }}
+            transition={{
+              duration: 6 + index,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            style={{ perspective: 1200 }}
+          >
+            <motion.a
+              href={project.live ?? project.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open ${project.title}`}
+              onMouseMove={onMove}
+              onMouseLeave={onLeave}
+              style={{
+                rotateX,
+                rotateY,
+                transformStyle: "preserve-3d",
+                boxShadow: `0 40px 120px -40px ${project.glow.replace("0.35", "0.6")}`,
+              }}
+              className="group relative block aspect-[4/3.2] overflow-hidden rounded-[2rem] bg-white/10 p-[1.5px]"
+            >
+              {/* Colour wash + glow */}
+              <div
+                className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-15 transition-opacity duration-500 group-hover:opacity-30`}
+              />
+              {/* Light orbiting the bezel */}
+              <motion.div
+                aria-hidden
+                animate={{ rotate: 360 }}
+                transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
+                className="absolute -inset-1/2"
+                style={{
+                  background: `conic-gradient(from 0deg, transparent 0deg 285deg, ${project.glow.replace("0.35", "0.95")} 335deg, transparent 360deg)`,
+                }}
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 rounded-[2rem] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                style={{ boxShadow: `inset 0 0 80px ${project.glow}` }}
+              />
 
-          {/* Glossy/Glassy Inner Border Container */}
-          <div className="relative h-full w-full rounded-[2rem] border border-white/20 bg-white/5 backdrop-blur-sm p-[1px] shadow-[inset_0_0_20px_rgba(255,255,255,0.05)]">
-            {/* Actual Image Container */}
-            <div className="relative h-full w-full rounded-[2rem] overflow-hidden bg-black">
-              {project.images ? (
-                // Slideshow Mapping
-                project.images.map((img, i) => (
-                  <div
-                    key={i}
-                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                      i === currentImageIndex ? "opacity-100" : "opacity-0"
-                    }`}
-                  >
+              <div className="relative h-full w-full overflow-hidden rounded-[calc(2rem-1.5px)] bg-black">
+                <motion.div
+                  initial={{ scale: 1.3 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1.6, ease }}
+                  className="absolute inset-0"
+                >
+                  {project.images.map((img, i) => (
                     <Image
+                      key={img}
                       src={img}
-                      alt={`${project.title} - screen ${i + 1}`}
+                      alt={`${project.title} — screen ${i + 1}`}
                       fill
-                      className="object-cover transition-transform duration-[3000ms] ease-linear group-hover:scale-105"
+                      sizes="(min-width: 1024px) 45vw, 95vw"
+                      className={`object-cover transition-all duration-1000 ease-out group-hover:scale-105 ${
+                        i === currentImage ? "opacity-100" : "opacity-0"
+                      }`}
                     />
-                  </div>
-                ))
-              ) : (
-                // Single Image Fallback
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
-              )}
+                  ))}
+                </motion.div>
 
-              {/* Subtle glossy sheen overlay */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/0 via-white/5 to-white/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-            </div>
-          </div>
-        </div>
-      </Link>
+                {/* Cursor glare */}
+                <motion.div
+                  aria-hidden
+                  style={{ background: glare }}
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+
+                {/* Open hint */}
+                <div className="absolute right-4 top-4 flex h-11 w-11 translate-y-2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <ArrowUpRight size={20} />
+                </div>
+
+                {/* Slideshow pips */}
+                {project.images.length > 1 && (
+                  <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1.5">
+                    {project.images.map((img, i) => (
+                      <span
+                        key={img}
+                        className={`h-1 rounded-full transition-all duration-500 ${
+                          i === currentImage
+                            ? "w-6 bg-white"
+                            : "w-1.5 bg-white/40"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.a>
+          </motion.div>
+        </motion.div>
+      </motion.div>
     </div>
   );
 };
 
 export default function CuratedWork() {
   const [activeProjectId, setActiveProjectId] = useState(projects[0].id);
-  const activeProject =
-    projects.find((p) => p.id === activeProjectId) || projects[0];
+  const activeIndex = Math.max(
+    0,
+    projects.findIndex((p) => p.id === activeProjectId),
+  );
+  const activeProject = projects[activeIndex];
+
+  const jumpTo = (id: string) =>
+    document
+      .getElementById(`project-${id}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
-    <section className="bg-black relative">
-      <div className="max-w-[1400px] mx-auto px-6">
+    <section className="relative bg-black">
+      <div className="mx-auto max-w-[1400px] px-6">
         {/* Header */}
-        <div className="relative text-center mb-10 px-10 py-12 flex flex-col items-center justify-center overflow-hidden">
-          {/* Background Text Image */}
-          <div className="absolute inset-0 z-0 flex items-center justify-center opacity-40 select-none pointer-events-none">
-            <div className="relative w-full max-w-4xl h-40 md:h-64">
+        <div className="relative mb-10 flex flex-col items-center justify-center overflow-hidden px-10 py-12 text-center">
+          <div className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center opacity-40">
+            <div className="relative h-40 w-full max-w-4xl md:h-64">
               <Image
                 src="/Images/project_text_bg.png"
-                alt="PROJECT"
+                alt=""
                 fill
+                sizes="(min-width: 896px) 896px, 100vw"
                 className="object-contain"
                 priority
               />
             </div>
           </div>
 
-          {/* Foreground Content */}
-          <div className="relative z-10">
-            <span className="text-xs font-bold tracking-[0.2em] text-white/40 uppercase mb-4 block">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="relative z-10"
+          >
+            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-white/40">
               Featured Case Studies
             </span>
-            <h2 className="text-4xl md:text-6xl font-serif text-white">
+            <h2 className="font-serif text-4xl text-white md:text-6xl">
               Curated{" "}
-              <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500 pr-4">
+              <span className="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text pr-4 italic text-transparent">
                 work
               </span>
             </h2>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 relative">
-          {/* Left Column: Scrollable Images */}
-          <div className="flex flex-col gap-0">
-            {projects.map((project) => (
+        <div className="relative grid grid-cols-1 gap-12 lg:grid-cols-2">
+          {/* Left column: scrolling visuals */}
+          <div className="flex flex-col">
+            {projects.map((project, i) => (
               <div key={project.id} className="flex flex-col">
-                <ProjectCard
+                <ProjectVisual
                   project={project}
+                  index={i}
                   setActiveProject={setActiveProjectId}
                 />
-                <MobileProjectDetails project={project} />
+                <div className="px-2 pb-24 pt-8 lg:hidden">
+                  <ProjectDetails project={project} />
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Right Column: Sticky Details */}
-          <div className="hidden lg:block h-screen sticky top-0 flex items-start justify-center pt-32">
-            <div className="w-full max-w-lg pl-12">
+          {/* Right column: sticky details */}
+          <div className="sticky top-0 hidden h-screen items-center lg:flex">
+            {/* Aura that takes the active project's colour */}
+            <AnimatePresence>
+              <motion.div
+                key={activeProject.id}
+                aria-hidden
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.2 }}
+                transition={{ duration: 1 }}
+                className="pointer-events-none absolute right-[-10%] top-1/4 h-[480px] w-[480px] rounded-full blur-[120px]"
+                style={{ background: activeProject.glow }}
+              />
+            </AnimatePresence>
+            <div className="relative w-full max-w-xl pl-12 pt-16">
+              {/* Counter + clickable progress */}
+              <div className="mb-8 flex items-center gap-5">
+                <div className="flex items-center gap-1 font-serif">
+                  <span className="relative inline-block h-8 w-9 overflow-hidden text-2xl leading-8 text-white">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.span
+                        key={activeIndex}
+                        initial={{ y: "100%" }}
+                        animate={{ y: 0 }}
+                        exit={{ y: "-100%" }}
+                        transition={{ duration: 0.4, ease }}
+                        className="absolute inset-0"
+                      >
+                        {pad(activeIndex + 1)}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                  <span className="text-sm text-white/30">
+                    / {pad(projects.length)}
+                  </span>
+                </div>
+                <div className="flex flex-1 gap-2">
+                  {projects.map((p, i) => (
+                    <button
+                      key={p.id}
+                      onClick={() => jumpTo(p.id)}
+                      aria-label={`Go to ${p.title}`}
+                      className="group/seg relative h-6 flex-1 cursor-pointer"
+                    >
+                      <span className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full bg-white/10 transition-colors group-hover/seg:bg-white/25">
+                        <motion.span
+                          initial={false}
+                          animate={{ scaleX: i <= activeIndex ? 1 : 0 }}
+                          transition={{ duration: 0.5, ease }}
+                          className={`block h-full w-full origin-left bg-gradient-to-r ${p.color}`}
+                        />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <AnimatePresence mode="wait">
-                <motion.div
+                <ProjectDetails
                   key={activeProject.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4, ease: "easeOut" }}
-                >
-                  {/* Active Project Details */}
-                  <div className="flex items-center gap-4 mb-6">
-                    <div
-                      className={`h-[2px] w-12 bg-gradient-to-r ${activeProject.color}`}
-                    />
-                    <h3 className="text-3xl md:text-5xl font-serif font-bold text-white">
-                      {activeProject.title}
-                    </h3>
-                  </div>
-
-                  <p className="text-[17px] text-white/60 leading-relaxed mb-8 font-light">
-                    {activeProject.description}
-                  </p>
-
-                  {/* Features List */}
-                  <ul className="space-y-4 mb-10">
-                    {activeProject.features.map((feature, i) => {
-                      // Extract the primary color from the gradient (e.g. "from-pink-500" -> "text-pink-500")
-                      const iconColor = activeProject.color
-                        .split(" ")[0]
-                        .replace("from-", "text-");
-                      return (
-                        <li key={i} className="flex items-start gap-3">
-                          <SparkleIcon
-                            className={`w-5 h-5 shrink-0 ${iconColor} mt-0.5`}
-                          />
-                          <span className="text-white/80 text-[15px]">
-                            {feature}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {/* Tech Stack & Links */}
-                  <div className="flex flex-wrap gap-2 mb-10">
-                    {activeProject.techStack.map((tech, i) => (
-                      <Badge key={i} {...tech} />
-                    ))}
-                  </div>
-
-                  <div className="flex gap-6">
-                    {activeProject.github && (
-                      <Link
-                        href={activeProject.github}
-                        className="flex items-center gap-2 text-white/50 hover:text-white transition-colors"
-                      >
-                        <Github size={20} />
-                        <span className="text-sm uppercase tracking-widest font-bold">
-                          Code
-                        </span>
-                      </Link>
-                    )}
-                    {activeProject.link && (
-                      <Link
-                        href={activeProject.link}
-                        className="flex items-center gap-2 text-white/50 hover:text-white transition-colors"
-                      >
-                        <Globe size={20} />
-                        <span className="text-sm uppercase tracking-widest font-bold">
-                          Live Demo
-                        </span>
-                      </Link>
-                    )}
-                  </div>
-                </motion.div>
+                  project={activeProject}
+                />
               </AnimatePresence>
             </div>
           </div>

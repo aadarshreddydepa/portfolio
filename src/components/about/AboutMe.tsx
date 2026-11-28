@@ -94,8 +94,8 @@ export default function AboutMe() {
               I'm Aadarsh Reddy Depa, a proactive full-stack developer
               passionate about creating dynamic web experiences. From frontend
               to backend, I thrive on solving complex problems with clean,
-              efficient code. My expertise spans React, Next.js, and Node.js,
-              and I'm always eager to learn more.
+              efficient code. My expertise spans Python, C#, Django, FastAPI, React and
+              PostgreSQL, and I'm always eager to learn more.
             </p>
             <p>
               When I'm not immersed in work, I'm exploring new ideas and staying
@@ -109,19 +109,22 @@ export default function AboutMe() {
 
           <div className="flex gap-6 mt-8">
             <Link
-              href="#"
+              href="https://www.linkedin.com/in/aadarsh-reddy-depa-19b88722b/"
+              target="_blank"
               className="text-white/40 hover:text-white transition-colors"
             >
               <Linkedin size={20} />
             </Link>
             <Link
-              href="#"
+              href="https://github.com/aadarshreddydepa"
+              target="_blank"
               className="text-white/40 hover:text-white transition-colors"
             >
               <Github size={20} />
             </Link>
             <Link
-              href="#"
+              href="https://x.com/aadarshdepa"
+              target="_blank"
               className="text-white/40 hover:text-white transition-colors"
             >
               <Twitter size={20} />

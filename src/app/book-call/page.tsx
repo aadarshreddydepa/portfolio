@@ -555,7 +555,7 @@ function BookACallContent() {
                         </div>
 
                         {/* Right: Time Slots */}
-                        <div className="w-full md:w-64 p-8 bg-[#111]/30 flex flex-col max-h-[600px] overflow-y-auto custom-scrollbar">
+                        <div data-lenis-prevent className="w-full md:w-64 p-8 bg-[#111]/30 flex flex-col max-h-[600px] overflow-y-auto custom-scrollbar">
                           <div className="flex items-center justify-between mb-6">
                             <span className="text-white/80 font-medium">
                               {selectedDate
@@ -627,7 +627,7 @@ function BookACallContent() {
                         transition={{ duration: 0.3 }}
                         className="flex-1 w-full h-full"
                       >
-                        <div className="flex-1 p-8 md:p-12 overflow-y-auto max-h-[600px] w-full">
+                        <div data-lenis-prevent className="flex-1 p-8 md:p-12 overflow-y-auto max-h-[600px] w-full">
                           <form
                             className="flex flex-col gap-6 max-w-md"
                             onSubmit={(e) => handleSubmit(e, "booking")}

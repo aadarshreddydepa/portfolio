@@ -6,6 +6,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 
+const headline: { words: string[]; className?: string }[] = [
+  { words: ["I'm", "passionate", "about"] },
+  { words: ["turning", "ideas", "into", "seamless"] },
+  {
+    words: ["real-world", "applications"],
+    className:
+      "italic font-light text-transparent bg-clip-text bg-gradient-to-r from-orange-200 via-white to-blue-200 px-[0.08em] pb-2",
+  },
+];
+
 export default function Hero() {
   const [copied, setCopied] = useState(false);
   const [particles, setParticles] = useState<
@@ -82,23 +92,32 @@ export default function Hero() {
           <ArrowRight size={12} />
         </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="text-4xl md:text-6xl lg:text-7xl font-serif font-medium tracking-tight mb-8 leading-[1.1] text-white/80"
-        >
-          I'm passionate about turing ideas <br />
-          into seamless{"  "}
-          <span className="italic font-light text-white/80">
-            real-world applications
-          </span>
-        </motion.h1>
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-medium tracking-tight mb-8 leading-[1.1] text-white/80">
+          {headline.map((line, l) => (
+            <span key={l} className="block">
+              {line.words.map((word, w) => (
+                <motion.span
+                  key={word}
+                  initial={{ opacity: 0, y: 28, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{
+                    duration: 0.9,
+                    delay: 0.3 + (l * 3.5 + w) * 0.07,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className={`inline-block mx-[0.12em] ${line.className ?? ""}`}
+                >
+                  {word}
+                </motion.span>
+              ))}
+            </span>
+          ))}
+        </h1>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
+          transition={{ duration: 0.5, delay: 1.0 }}
           className="flex items-center gap-3 text-lg md:text-xl text-white/60 mb-12"
         >
           <span>Hello, I'm Aadarsh Reddy</span>
@@ -110,13 +129,13 @@ export default function Hero() {
               className="object-cover"
             />
           </div>
-          <span>a Full Stack Developer</span>
+          <span>a Full Stack Software Engineer</span>
         </motion.div>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
+          transition={{ duration: 0.5, delay: 1.15 }}
           className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 sm:gap-6 w-full px-4 sm:w-auto"
         >
           <Link
