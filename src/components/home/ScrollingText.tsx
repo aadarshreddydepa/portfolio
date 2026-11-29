@@ -22,14 +22,15 @@ export default function ScrollingText() {
       className="relative w-full py-32 overflow-hidden bg-black z-20"
     >
       {/* Visual Container for the bands */}
-      <div className="relative w-full flex items-center justify-center">
-        {/* Band 1 - Rotated Positive */}
-        <div className="absolute w-[120%] bg-orange-800/90 py-3 -rotate-2 shadow-lg z-10 flex overflow-hidden">
+      <div className="relative w-full flex items-center justify-center [perspective:1000px]">
+        {/* Two ribbons crossing in depth: each has one end nearer the viewer */}
+        {/* Band 1 */}
+        <div className="absolute w-[170%] bg-orange-800/90 py-3 [transform:rotateY(12deg)_rotateZ(-2deg)] shadow-lg z-10 flex overflow-hidden">
           <ScrollingContent direction="left" />
         </div>
 
-        {/* Band 2 - Rotated Negative */}
-        <div className="absolute w-[120%] bg-orange-700 py-3 rotate-2 shadow-xl z-20 flex overflow-hidden">
+        {/* Band 2 */}
+        <div className="absolute w-[170%] bg-orange-700 py-3 [transform:rotateY(-12deg)_rotateZ(2deg)] shadow-xl z-20 flex overflow-hidden">
           <ScrollingContent direction="left" />
         </div>
       </div>

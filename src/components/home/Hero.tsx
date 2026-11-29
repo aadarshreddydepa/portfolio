@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import dynamic from "next/dynamic";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
@@ -42,6 +42,23 @@ export default function Hero() {
   const recedeOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const recedeY = useTransform(scrollYProgress, [0, 1], [0, 120]);
 
+  // The whole text block leans towards the cursor; its layers sit at
+  // different depths, so they shift against each other as it leans.
+  const tiltX = useSpring(0, { stiffness: 60, damping: 16 });
+  const tiltY = useSpring(0, { stiffness: 60, damping: 16 });
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onMove = (e: MouseEvent) => {
+      if (window.scrollY > window.innerHeight) return;
+      tiltY.set((e.clientX / window.innerWidth - 0.5) * 9);
+      tiltX.set(-(e.clientY / window.innerHeight - 0.5) * 7);
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [tiltX, tiltY]);
+
   const copyEmail = () => {
     navigator.clipboard.writeText("aadarshreddydepa@gmail.com");
     setCopied(true);
@@ -79,18 +96,24 @@ export default function Hero() {
 
       <motion.div
         style={{ scale: recedeScale, opacity: recedeOpacity, y: recedeY }}
-        className="z-10 flex flex-col items-center will-change-transform"
+        className="z-10 flex flex-col items-center will-change-transform [perspective:1100px]"
       >
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1 }}
+          style={{
+            rotateX: tiltX,
+            rotateY: tiltY,
+            transformStyle: "preserve-3d",
+          }}
           className="max-w-5xl z-10 flex flex-col items-center"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
+            style={{ z: 35 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-400 mb-8"
           >
             <span className="px-1.5 py-0.5 rounded bg-blue-500 text-white text-[10px] font-bold">
@@ -100,7 +123,7 @@ export default function Hero() {
             <ArrowRight size={12} />
           </motion.div>
 
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif font-medium tracking-tight mb-8 leading-[1.1] text-white/80">
+          <h1 className="[transform:translateZ(70px)] text-4xl md:text-6xl lg:text-7xl font-serif font-medium tracking-tight mb-8 leading-[1.1] text-white/80">
             {headline.map((line, l) => (
               <span key={l} className="block">
                 {line.words.map((word, w) => (
@@ -126,6 +149,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 1.0 }}
+            style={{ z: 20 }}
             className="flex items-center gap-3 text-lg md:text-xl text-white/60 mb-12"
           >
             <span>Hello, I'm Aadarsh Reddy</span>
@@ -144,6 +168,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 1.15 }}
+            style={{ z: 45 }}
             className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 sm:gap-6 w-full px-4 sm:w-auto"
           >
             <Link

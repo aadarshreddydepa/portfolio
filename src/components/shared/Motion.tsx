@@ -15,6 +15,7 @@ import "lenis/dist/lenis.css";
 import {
   Fragment,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   useEffect,
   useRef,
@@ -155,6 +156,47 @@ export function SpotlightCard({
         />
         <div className="relative">{children}</div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Tilts its content in 3D towards the cursor and settles back on leave.
+ * Mouse only: touch and pen input leave the content flat.
+ */
+export function Tilt({
+  children,
+  className = "",
+  max = 7,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Largest tilt in degrees. */
+  max?: number;
+}) {
+  const rotateX = useSpring(0, { stiffness: 160, damping: 18 });
+  const rotateY = useSpring(0, { stiffness: 160, damping: 18 });
+
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    rotateY.set(((e.clientX - rect.left) / rect.width - 0.5) * 2 * max);
+    rotateX.set(-((e.clientY - rect.top) / rect.height - 0.5) * 2 * max);
+  };
+  const onLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  return (
+    <div
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className={`[perspective:1200px] ${className}`}
+    >
+      <motion.div style={{ rotateX, rotateY }} className="h-full">
+        {children}
+      </motion.div>
     </div>
   );
 }

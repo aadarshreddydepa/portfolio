@@ -23,6 +23,7 @@ import {
 type Tier = "high" | "low" | "off";
 
 const PLANET_RADIUS = 6;
+const PLANET_Y = -7.9;
 const TIERS = {
   high: { planet: 7000, stars: 500, maxDpr: 1.5 },
   low: { planet: 3000, stars: 220, maxDpr: 1 },
@@ -176,13 +177,17 @@ function Scene({ tier }: { tier: "high" | "low" }) {
     planetUniforms.uPx.value = 2.4 * px;
     starUniforms.uTime.value = t;
     starUniforms.uPx.value = 2.2 * px;
-    planetPoints.rotation.y += delta * 0.035;
+    // Scrolling flies the camera forward over the rising horizon.
+    const fly = Math.min(window.scrollY / window.innerHeight, 1);
+    planetPoints.rotation.y += delta * (0.035 + fly * 0.12);
+    planetPoints.position.y = PLANET_Y + fly * 2.4;
 
     // Camera drifts gently towards the cursor for parallax.
     const cam = state.camera;
     cam.position.x += (mouse.current.x * 0.4 - cam.position.x) * 0.04;
     cam.position.y += (-mouse.current.y * 0.2 - cam.position.y) * 0.04;
-    cam.lookAt(0, -0.4, 0);
+    cam.position.z = 5 - fly * 1.8;
+    cam.lookAt(0, -0.4 - fly * 0.5, 0);
   });
 
   return (
@@ -196,7 +201,7 @@ function Scene({ tier }: { tier: "high" | "low" }) {
         ref={planetRef}
         geometry={planet.geometry}
         material={planet.material}
-        position={[0, -7.9, 0]}
+        position={[0, PLANET_Y, 0]}
       />
     </>
   );

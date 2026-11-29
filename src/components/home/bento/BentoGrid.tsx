@@ -3,6 +3,7 @@ import TechImpact from "./TechImpact";
 import TimeZone from "./TimeZone";
 import Contact from "./Contact";
 import InsideScoop from "./InsideScoop";
+import { Tilt } from "@/components/shared/Motion";
 
 export default function BentoGrid() {
   return (
@@ -10,25 +11,25 @@ export default function BentoGrid() {
       <div className="max-w-[1400px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 auto-rows-[360px]">
           {/* Top Row */}
-          <div className="md:col-span-2">
+          <Tilt max={6} className="md:col-span-2">
             <Collaboration />
-          </div>
-          <div className="md:col-span-1 md:row-span-2">
+          </Tilt>
+          <Tilt max={5} className="md:col-span-1 md:row-span-2">
             <TimeZone />
-          </div>
+          </Tilt>
 
           {/* Middle Row */}
-          <div className="md:col-span-2 md:row-span-2">
+          <Tilt max={3} className="md:col-span-2 md:row-span-2">
             <TechImpact />
-          </div>
-          <div className="md:col-span-1">
+          </Tilt>
+          <Tilt max={7} className="md:col-span-1">
             <Contact />
-          </div>
+          </Tilt>
 
           {/* Bottom Row */}
-          <div className="md:col-span-1">
+          <Tilt max={7} className="md:col-span-1">
             <InsideScoop />
-          </div>
+          </Tilt>
         </div>
       </div>
     </section>
