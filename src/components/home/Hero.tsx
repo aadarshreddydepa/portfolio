@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { HeroHud, Magnetic } from "@/components/shared/Futuristic";
 import { useState, useEffect, useRef } from "react";
 
 // three.js is fetched only after the hero text has painted.
@@ -93,6 +94,7 @@ export default function Hero() {
       />
 
       {showScene && <HeroScene onActiveChange={setSceneActive} />}
+      <HeroHud />
 
       <motion.div
         style={{ scale: recedeScale, opacity: recedeOpacity, y: recedeY }}
@@ -171,15 +173,17 @@ export default function Hero() {
             style={{ z: 45 }}
             className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 sm:gap-6 w-full px-4 sm:w-auto"
           >
-            <Link
-              href="/book-call"
-              className="group inline-flex justify-center items-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/10 rounded-full font-medium text-white transition-all w-full sm:w-auto"
-            >
-              Let's Connect
-              <div className="bg-white text-black rounded-full p-1 group-hover:translate-x-1 transition-transform">
-                <ArrowRight size={14} />
-              </div>
-            </Link>
+            <Magnetic>
+              <Link
+                href="/book-call"
+                className="group inline-flex justify-center items-center gap-2 px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/10 rounded-full font-medium text-white transition-all w-full sm:w-auto"
+              >
+                Let's Connect
+                <div className="bg-white text-black rounded-full p-1 group-hover:translate-x-1 transition-transform">
+                  <ArrowRight size={14} />
+                </div>
+              </Link>
+            </Magnetic>
 
             <button
               onClick={copyEmail}

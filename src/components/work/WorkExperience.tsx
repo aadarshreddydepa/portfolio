@@ -1,5 +1,6 @@
 "use client";
 
+import { Scramble } from "@/components/shared/Futuristic";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useRef } from "react";
@@ -423,7 +424,7 @@ export default function WorkExperience() {
           className="mb-16 text-center"
         >
           <span className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-white/40">
-            Career Journey
+            <Scramble text="Career Journey" />
           </span>
           <h2 className="font-serif text-4xl text-white md:text-6xl">
             Work{" "}

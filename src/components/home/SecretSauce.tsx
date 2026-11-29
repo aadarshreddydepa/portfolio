@@ -1,5 +1,6 @@
 "use client";
 
+import { Scramble } from "@/components/shared/Futuristic";
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import Image from "next/image";
@@ -350,7 +351,7 @@ export default function SecretSauce() {
         <div className="absolute top-[60%] flex flex-col items-center w-full">
           <div className="flex flex-col items-center justify-center px-8 py-4">
             <span className="text-xs font-bold tracking-[0.3em] text-white/60 uppercase mb-2 drop-shadow-md">
-              My Skills
+              <Scramble text="My Skills" />
             </span>
             <h2 className="text-4xl sm:text-5xl md:text-7xl font-instrument text-white text-center drop-shadow-2xl whitespace-normal md:whitespace-nowrap">
               The Secret{" "}

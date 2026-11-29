@@ -1,5 +1,6 @@
 "use client";
 
+import { Scramble } from "@/components/shared/Futuristic";
 import { type MouseEvent, useEffect, useState } from "react";
 import {
   AnimatePresence,
@@ -572,7 +573,7 @@ export default function CuratedWork() {
             className="relative z-10"
           >
             <span className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-white/40">
-              Featured Case Studies
+              <Scramble text="Featured Case Studies" />
             </span>
             <h2 className="font-serif text-4xl text-white md:text-6xl">
               Curated{" "}

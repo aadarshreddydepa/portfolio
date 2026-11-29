@@ -226,3 +226,98 @@ html.lite *::after {
     animation: none;
   }
 }
+
+/* ---------- Futuristic layer ---------- */
+/* Intro curtain: pure CSS, so it always lifts even if JavaScript is slow.
+   Shown once per browser session (see the head script in layout.tsx). */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #000;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  pointer-events: none;
+  animation: boot-lift 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.95s forwards;
+}
+html.booted .boot {
+  display: none;
+}
+.boot-mark {
+  font-size: 28px;
+  letter-spacing: 0.3em;
+  margin-right: -0.3em;
+  color: #fff;
+}
+.boot-bar {
+  width: 180px;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.15);
+}
+.boot-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #a855f7, #f97316);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: boot-fill 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes boot-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes boot-lift {
+  to {
+    transform: translate3d(0, -100%, 0);
+    visibility: hidden;
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translate3d(0, -5vh, 0);
+  }
+  to {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+.scan-line {
+  animation: scan 8s linear infinite;
+}
+
+@keyframes scroll-cue {
+  from {
+    transform: translate3d(0, -100%, 0);
+  }
+  to {
+    transform: translate3d(0, 200%, 0);
+  }
+}
+.scroll-cue {
+  animation: scroll-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+[data-offscreen="true"] :is(.scan-line, .scroll-cue) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot,
+  .scan-line {
+    display: none;
+  }
+  .scroll-cue {
+    animation: none;
+  }
+}

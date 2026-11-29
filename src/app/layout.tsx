@@ -13,6 +13,7 @@ import {
 import "./globals.css";
 import { Providers } from "@/components/shared/Providers";
 import { ScrollProgress, SmoothScroll } from "@/components/shared/Motion";
+import { CursorGlow } from "@/components/shared/Futuristic";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -93,14 +94,20 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var n=navigator;if((n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4)document.documentElement.classList.add('lite')})()",
+              "(function(){var n=navigator;if((n.hardwareConcurrency||8)<=4||(n.deviceMemory||8)<=4)document.documentElement.classList.add('lite');try{if(sessionStorage.getItem('booted'))document.documentElement.classList.add('booted');else sessionStorage.setItem('booted','1')}catch(e){}})()",
           }}
         />
       </head>
       <body
         className={`${inter.variable} ${playfair.variable} ${instrumentSerif.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${monoton.variable} ${orbitron.variable} ${doto.variable} ${caveat.variable} antialiased bg-background text-foreground selection:bg-white/20 selection:text-white transition-colors duration-300`}
       >
+        <div className="boot" aria-hidden>
+          <span className="boot-mark">AR</span>
+          <span className="boot-bar" />
+          <span>Initialising</span>
+        </div>
         <SmoothScroll />
+        <CursorGlow />
         <ScrollProgress />
         <Providers>{children}</Providers>
       </body>
