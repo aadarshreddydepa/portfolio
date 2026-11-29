@@ -4,96 +4,88 @@ import type { CSSProperties } from "react";
 import { useOffscreenPause } from "@/components/shared/Motion";
 import { ArrowRight } from "lucide-react";
 
-const row1 = [
+type Tech = { name: string; icon: string; invert?: boolean };
+
+const row1: Tech[] = [
   { name: "Python", icon: "https://cdn.simpleicons.org/python" },
-  { name: "C# / .NET", icon: "https://cdn.simpleicons.org/dotnet" },
+  { name: "C# / .NET", icon: "https://cdn.simpleicons.org/dotnet/9B7BFF" },
   { name: "TypeScript", icon: "https://cdn.simpleicons.org/typescript" },
   { name: "JavaScript", icon: "https://cdn.simpleicons.org/javascript" },
-  { name: "Java", icon: "https://cdn.simpleicons.org/openjdk" },
+  { name: "Java", icon: "https://cdn.simpleicons.org/openjdk/F89820" },
   { name: "Django", icon: "https://cdn.simpleicons.org/django/44B78B" },
   { name: "FastAPI", icon: "https://cdn.simpleicons.org/fastapi" },
   { name: "Flask", icon: "https://cdn.simpleicons.org/flask/white" },
 ];
 
-const row2 = [
+const row2: Tech[] = [
   { name: "React", icon: "https://cdn.simpleicons.org/react" },
   { name: "React Native", icon: "https://cdn.simpleicons.org/react" },
   { name: "Next.js", icon: "https://cdn.simpleicons.org/nextdotjs/white" },
-  { name: "Angular", icon: "https://cdn.simpleicons.org/angular" },
+  { name: "Angular", icon: "https://cdn.simpleicons.org/angular/F03E5A" },
   { name: "Node.js", icon: "https://cdn.simpleicons.org/nodedotjs" },
   { name: "Tailwind CSS", icon: "https://cdn.simpleicons.org/tailwindcss" },
   { name: "HTML", icon: "https://cdn.simpleicons.org/html5" },
-  { name: "CSS", icon: "/Logo/css3.svg" },
+  { name: "CSS", icon: "https://cdn.simpleicons.org/css/8B5CF6" },
 ];
 
-const row3 = [
+const row3: Tech[] = [
   { name: "PostgreSQL", icon: "https://cdn.simpleicons.org/postgresql" },
-  { name: "MySQL", icon: "https://cdn.simpleicons.org/mysql" },
+  { name: "MySQL", icon: "https://cdn.simpleicons.org/mysql/5FA8D3" },
   { name: "MongoDB", icon: "https://cdn.simpleicons.org/mongodb" },
   { name: "Redis", icon: "https://cdn.simpleicons.org/redis" },
   { name: "RabbitMQ", icon: "https://cdn.simpleicons.org/rabbitmq" },
-  { name: "AWS", icon: "/Logo/amazon.svg" },
+  { name: "AWS", icon: "/Logo/amazon.svg", invert: true },
   { name: "Docker", icon: "https://cdn.simpleicons.org/docker" },
   { name: "Jenkins", icon: "https://cdn.simpleicons.org/jenkins" },
   { name: "Linux", icon: "https://cdn.simpleicons.org/linux/white" },
   { name: "Git", icon: "https://cdn.simpleicons.org/git" },
 ];
 
-/**
- * A ring of tech pills rotating in real 3D space. Pure CSS: each pill is
- * placed around a cylinder with rotateY + translateZ, and the whole ring
- * spins with one compositor animation.
- */
-const TechRing = ({
+/** One row of tech pills gliding sideways; the list is doubled so it loops seamlessly. */
+const TechRow = ({
   items,
   reverse = false,
   duration = 40,
 }: {
-  items: typeof row1;
+  items: Tech[];
   reverse?: boolean;
   duration?: number;
-}) => {
-  const radius = Math.round((items.length * 176) / (2 * Math.PI));
-  return (
-    <div className="relative h-14 w-full [perspective:1100px]">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#0a0a0a] to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#0a0a0a] to-transparent" />
-      <div
-        className="ring-3d absolute left-1/2 top-1/2 h-0 w-0"
-        style={
-          {
-            "--ring-duration": `${duration}s`,
-            animationDirection: reverse ? "reverse" : "normal",
-          } as CSSProperties
-        }
-      >
-        {items.map((tech, i) => (
-          <div
-            key={tech.name}
-            className="absolute left-0 top-0 flex h-11 w-[160px] items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-white/10 bg-[#161616] [backface-visibility:hidden]"
-            style={{
-              transform: `translate(-50%, -50%) rotateY(${
-                (i * 360) / items.length
-              }deg) translateZ(${radius}px)`,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={tech.icon}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-5 w-5"
-            />
-            <span className="text-sm font-medium text-white/80">
-              {tech.name}
-            </span>
-          </div>
-        ))}
-      </div>
+}) => (
+  <div className="flex overflow-hidden">
+    <div
+      className="marquee flex shrink-0"
+      style={
+        {
+          "--marquee-duration": `${duration}s`,
+          animationDirection: reverse ? "reverse" : "normal",
+        } as CSSProperties
+      }
+    >
+      {[0, 1].map((copy) => (
+        <div key={copy} className="flex shrink-0" aria-hidden={copy === 1}>
+          {items.map((tech) => (
+            <div
+              key={tech.name}
+              className="mr-3 flex h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-5"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={tech.icon}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className={`h-5 w-5 ${tech.invert ? "brightness-0 invert" : ""}`}
+              />
+              <span className="text-sm font-medium text-white/80">
+                {tech.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
-  );
-};
+  </div>
+);
 
 export default function TechImpact() {
   const ref = useOffscreenPause<HTMLDivElement>();
@@ -113,10 +105,13 @@ export default function TechImpact() {
           </h3>
         </div>
 
-        <div className="flex flex-col gap-4 mb-6 -mx-8 w-[calc(100%+4rem)] overflow-hidden py-6">
-          <TechRing items={row1} duration={42} />
-          <TechRing items={row2} duration={36} reverse />
-          <TechRing items={row3} duration={50} />
+        <div className="relative -mx-8 mb-6 flex w-[calc(100%+4rem)] flex-col gap-3">
+          <TechRow items={row1} duration={38} />
+          <TechRow items={row2} duration={34} reverse />
+          <TechRow items={row3} duration={46} />
+          {/* Rows fade out at both edges of the card */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#0a0a0a] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#0a0a0a] to-transparent" />
         </div>
       </div>
 

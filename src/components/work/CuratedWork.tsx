@@ -62,7 +62,7 @@ const projects: Project[] = [
       "15+ REST endpoints for secure data exchange",
     ],
     techStack: ["React.js", "TypeScript", "Django", "PostgreSQL", "REST APIs"],
-    images: ["/Images/Covers/syndicator.jpg"],
+    images: ["/Images/Covers/syndicator-v2.jpg"],
     live: "https://syndicator.houseofdarmoji.com/",
     github: "https://github.com/aadarshreddydepa/Syndicator_FE",
     color: "from-blue-500 to-cyan-500",
@@ -88,7 +88,7 @@ const projects: Project[] = [
       "1,000+ daily requests with zero degradation",
     ],
     techStack: ["FastAPI", "Python", "LLM", "RAG", "Vector DB", "React.js"],
-    images: ["/Images/Covers/coldmail.jpg"],
+    images: ["/Images/Covers/coldmail-v2.jpg"],
     github: "https://github.com/aadarshreddydepa/Cold-Mail-Generator",
     color: "from-purple-500 to-indigo-500",
     accent: "text-purple-400",
@@ -380,7 +380,7 @@ const ProjectVisual = ({
     [0.3, 1, 1, 0.3],
   );
   const scrollTilt = useTransform(scrollYProgress, [0, 0.5, 1], [22, 0, -22]);
-  const numberY = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const numberY = useTransform(scrollYProgress, [0, 1], [30, -30]);
 
   // Cursor: tilt + glare, added on top of the scroll tilt
   const px = useMotionValue(0.5);
@@ -406,27 +406,24 @@ const ProjectVisual = ({
     py.set(0.5);
   };
 
-  const metric = project.metrics?.[0];
-
   return (
     <div
       ref={ref}
       id={`project-${project.id}`}
-      className="relative flex min-h-[50vh] items-center justify-center p-2 pt-16 sm:p-6 md:min-h-screen md:p-12"
+      className="relative flex min-h-[50vh] items-center justify-center p-2 pt-24 sm:p-6 sm:pt-28 md:min-h-screen md:py-12 md:pl-0 md:pr-10"
     >
-      {/* Oversized index number */}
-      <motion.span
-        aria-hidden
-        style={{ y: numberY }}
-        className="stroke-text pointer-events-none absolute left-0 top-[8%] select-none font-serif text-[7rem] font-bold leading-none md:top-[12%] md:text-[11rem]"
-      >
-        {pad(index + 1)}
-      </motion.span>
-
       <motion.div
         style={{ scale, opacity }}
-        className="w-full max-w-3xl [perspective:1400px]"
+        className="relative w-full max-w-3xl [perspective:1400px]"
       >
+        {/* Oversized index number, peeking out above the card */}
+        <motion.span
+          aria-hidden
+          style={{ y: numberY }}
+          className="stroke-text pointer-events-none absolute -top-20 right-4 select-none font-serif text-[6rem] font-bold leading-none md:-top-28 md:text-[9rem]"
+        >
+          {pad(index + 1)}
+        </motion.span>
         <div
           className="float-y [transform-style:preserve-3d]"
           style={{ ["--float-duration" as string]: `${6 + index}s` }}
@@ -488,36 +485,17 @@ const ProjectVisual = ({
               </div>
             </a>
 
-            {/* Depth 1: stack chip floating above the top-left corner */}
+            {/* Depth 1: stack chip riding the top edge, clear of the picture */}
             <div
               aria-hidden
               style={{ transform: "translateZ(60px)" }}
-              className="pointer-events-none absolute -left-4 top-8 hidden items-center gap-2 rounded-full border border-white/15 bg-[#0d0d10] px-4 py-2 text-sm font-medium text-white/80 shadow-2xl sm:flex"
+              className="pointer-events-none absolute -top-4 left-7 hidden items-center gap-2 rounded-full border border-white/15 bg-[#0d0d10] px-4 py-2 text-sm font-medium text-white/80 shadow-2xl sm:flex"
             >
               <span
                 className={`h-2 w-2 rounded-full bg-gradient-to-r ${project.color}`}
               />
               {project.techStack.slice(0, 2).join(" · ")}
             </div>
-
-            {/* Depth 2: headline metric floating above the bottom-right corner */}
-            {metric && (
-              <div
-                aria-hidden
-                style={{ transform: "translateZ(100px)" }}
-                className="pointer-events-none absolute -right-5 bottom-10 hidden rounded-2xl border border-white/15 bg-[#0d0d10] px-5 py-3 shadow-2xl sm:block"
-              >
-                <div
-                  className={`bg-gradient-to-r ${project.color} bg-clip-text font-serif text-3xl text-transparent`}
-                >
-                  {metric.value.toLocaleString("en-US")}
-                  {metric.suffix}
-                </div>
-                <div className="text-[11px] font-bold uppercase tracking-widest text-white/50">
-                  {metric.label}
-                </div>
-              </div>
-            )}
 
             {/* Depth 3: open hint */}
             <div

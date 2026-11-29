@@ -45,18 +45,30 @@ body {
 }
 
 /* Custom Scrollbar */
+/* A slim translucent pill on a black track, like the site's glass borders. */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: #000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #333;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 3px solid #000;
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: rgba(255, 255, 255, 0.3);
+}
+::-webkit-scrollbar-corner {
+  background: #000;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) #000;
+  }
 }
 
 /* Utilities */
@@ -200,29 +212,15 @@ html.lite *::after {
   animation: orbit 7s linear infinite;
 }
 
-@keyframes ring-spin {
-  from {
-    transform: rotateX(-8deg) rotateY(0deg);
-  }
-  to {
-    transform: rotateX(-8deg) rotateY(360deg);
-  }
-}
-.ring-3d {
-  transform-style: preserve-3d;
-  animation: ring-spin var(--ring-duration, 40s) linear infinite;
-}
-
 /* Loops pause while their section is off screen (see useOffscreenPause). */
-[data-offscreen="true"] :is(.marquee, .float-y, .orbit, .ring-3d) {
+[data-offscreen="true"] :is(.marquee, .float-y, .orbit) {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee,
   .float-y,
-  .orbit,
-  .ring-3d {
+  .orbit {
     animation: none;
   }
 }

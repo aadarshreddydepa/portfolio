@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { motion, useInView, useSpring } from "framer-motion";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useOffscreenPause } from "./Motion";
 
@@ -47,68 +47,6 @@ export function Scramble({ text }: { text: string }) {
     <span ref={ref} aria-label={text}>
       {text}
     </span>
-  );
-}
-
-/**
- * A soft ring that trails the cursor and swells over anything clickable.
- * Desktop mice only; skipped on weak machines and for reduced motion.
- */
-export function CursorGlow() {
-  const x = useMotionValue(-100);
-  const y = useMotionValue(-100);
-  const ringX = useSpring(x, { stiffness: 220, damping: 24, mass: 0.6 });
-  const ringY = useSpring(y, { stiffness: 220, damping: 24, mass: 0.6 });
-  const scale = useSpring(1, { stiffness: 260, damping: 22 });
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
-      return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (document.documentElement.classList.contains("lite")) return;
-
-    const onMove = (e: MouseEvent) => {
-      root.style.opacity = "1";
-      x.set(e.clientX);
-      y.set(e.clientY);
-    };
-    const onOver = (e: MouseEvent) => {
-      const hit = (e.target as Element | null)?.closest?.(
-        "a, button, [role='button'], input, textarea",
-      );
-      scale.set(hit ? 2.1 : 1);
-    };
-    const onLeave = () => {
-      root.style.opacity = "0";
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("mouseover", onOver, { passive: true });
-    document.documentElement.addEventListener("mouseleave", onLeave);
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseover", onOver);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-    };
-  }, [x, y, scale]);
-
-  return (
-    <div
-      ref={rootRef}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[95] opacity-0 mix-blend-difference transition-opacity duration-300"
-    >
-      <motion.div
-        style={{ x: ringX, y: ringY, scale }}
-        className="absolute -left-4 -top-4 h-8 w-8 rounded-full border border-white/70"
-      />
-      <motion.div
-        style={{ x, y }}
-        className="absolute -left-[3px] -top-[3px] h-1.5 w-1.5 rounded-full bg-white"
-      />
-    </div>
   );
 }
 

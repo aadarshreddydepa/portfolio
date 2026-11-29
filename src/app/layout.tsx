@@ -13,7 +13,6 @@ import {
 import "./globals.css";
 import { Providers } from "@/components/shared/Providers";
 import { ScrollProgress, SmoothScroll } from "@/components/shared/Motion";
-import { CursorGlow } from "@/components/shared/Futuristic";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -107,7 +106,6 @@ export default function RootLayout({
           <span>Initialising</span>
         </div>
         <SmoothScroll />
-        <CursorGlow />
         <ScrollProgress />
         <Providers>{children}</Providers>
       </body>
